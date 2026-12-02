@@ -1,0 +1,2918 @@
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 개론 2~14주차 인터랙티브 암기장</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 부드러운 아코디언 펼침 트랜지션 */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s ease;
+      opacity: 0;
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    /* 커스텀 스크롤바 숨김 (가로 칩 스크롤용) */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 & 대시보드 -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+            AI
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+              AI 개론 2~14주차 인터랙티브 암기장
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              요약 핵심 카드 &amp; 실전 연습문제 통합 학습
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- 학습 초기화 버튼 -->
+          <button id="resetProgressBtn" type="button"
+            class="px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            초기화
+          </button>
+          <!-- 다크/라이트 모드 토글 -->
+          <button id="themeToggleBtn" type="button" aria-label="테마 전환"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 대시보드 진행률 & 상태 배지 -->
+      <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+          <div class="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
+            <span>학습 진행률</span>
+            <span id="progressPercent" class="text-indigo-600 dark:text-indigo-400 font-bold">0%</span>
+            <span id="progressFraction" class="text-slate-400 dark:text-slate-500">(0 / 0)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 font-medium">
+              어려움 <strong id="countHard">0</strong>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 font-medium">
+              보통 <strong id="countMedium">0</strong>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 font-medium">
+              쉬움 <strong id="countEasy">0</strong>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 font-medium">
+              미평가 <strong id="countUnrated">0</strong>
+            </span>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBarFill" class="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 메인 모드 탭 전환 -->
+      <div class="mt-3 grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl">
+        <button id="tabSummaryBtn" type="button"
+          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+          <span>모드 1 · 요약 개념 암기장</span>
+          <span id="summaryTotalBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">0</span>
+        </button>
+        <button id="tabQuizBtn" type="button"
+          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <span>모드 2 · 연습문제 실전 퀴즈</span>
+          <span id="quizTotalBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 컨테이너 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- 챕터 필터 가로 스크롤 -->
+    <section aria-label="챕터 선택" class="mb-4">
+      <div id="chapterFilterContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- JS에서 챕터 버튼 동적 렌더링 -->
+      </div>
+    </section>
+
+    <!-- ==========================================
+         모드 1: 요약 개념 암기장 섹션
+         ========================================== -->
+    <section id="summarySection" class="space-y-4">
+      <!-- 검색 및 필터 컨트롤 바 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="summarySearchInput" type="text" placeholder="키워드, 개념, 태그 검색 (예: 특이점, 블랙박스, CNN, 로봇세...)"
+            class="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="filterHardOnlyBtn" type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            <span>어려움만 모아보기</span>
+          </button>
+          <button id="expandAllBtn" type="button"
+            class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            전체 펼치기
+          </button>
+          <button id="collapseAllBtn" type="button"
+            class="px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            전체 접기
+          </button>
+        </div>
+      </div>
+
+      <!-- 결과 안내 바 -->
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+        <span id="summaryResultCount">총 0개의 개념 카드</span>
+        <span>카드를 클릭하면 핵심 설명이 펼쳐집니다</span>
+      </div>
+
+      <!-- 요약 카드 리스트 -->
+      <div id="summaryCardsList" class="space-y-3">
+        <!-- JS 동적 렌더링 -->
+      </div>
+    </section>
+
+    <!-- ==========================================
+         모드 2: 연습문제 실전 퀴즈 섹션
+         ========================================== -->
+    <section id="quizSection" class="hidden space-y-4">
+      <!-- 퀴즈 필터 & 상태 바 -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-quiz-type="all" class="quiz-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">
+            전체 유형
+          </button>
+          <button data-quiz-type="blank" class="quiz-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            빈칸 채우기
+          </button>
+          <button data-quiz-type="mcq" class="quiz-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            객관식 문제
+          </button>
+          <button id="wrongOnlyBtn" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200 dark:border-rose-900/70 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+            오답 노트만 풀기 (<span id="wrongCountBadge">0</span>)
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 text-xs">
+          <span class="text-slate-500 dark:text-slate-400">
+            정답률: <strong id="quizScoreText" class="text-indigo-600 dark:text-indigo-400">0 / 0</strong>
+          </span>
+          <button id="resetQuizBtn" type="button"
+            class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            퀴즈 기록 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 퀴즈 카드 리스트 -->
+      <div id="quizCardsList" class="space-y-4">
+        <!-- JS 동적 렌더링 -->
+      </div>
+    </section>
+  </main>
+
+  <!-- 커스텀 확인 모달 (alert/confirm 대체) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-xl">
+      <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-white mb-1.5">학습 기록 초기화</h3>
+      <p id="modalDesc" class="text-sm text-slate-600 dark:text-slate-400 mb-5">
+        저장된 난이도 평가와 퀴즈 풀이 기록을 모두 초기화할까요?
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="modalCancelBtn" type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          취소
+        </button>
+        <button id="modalConfirmBtn" type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+          초기화 실행
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toastMessage" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    알림 메시지
+  </div>
+
+  <script>
+    /**
+     * 2~14주차 문제.pdf 전체 데이터 (OCR 오타 전면 정제 완료)
+     * - 11개 주제(챕터)로 구조화
+     * - 요약 카드(SUMMARY_CARDS) & 연습문제(QUIZ_ITEMS)
+     */
+    const CHAPTERS = [
+      { id: 'all', title: '전체 보기' },
+      { id: 'ch1', title: '01. AI 개요와 발전' },
+      { id: 'ch2', title: '02. 규칙·지식 기반 & 추천' },
+      { id: 'ch3', title: '03. 특이점과 AI 윤리' },
+      { id: 'ch4', title: '04. 설명가능 AI (XAI)' },
+      { id: 'ch5', title: '05. AI 위협과 보안' },
+      { id: 'ch6', title: '06. AI 인프라 (GPU·5G·클라우드·IoT)' },
+      { id: 'ch7', title: '07. 빅데이터와 개인정보' },
+      { id: 'ch8', title: '08. 머신러닝 기초·알고리즘' },
+      { id: 'ch9', title: '09. 딥러닝과 신경망' },
+      { id: 'ch10', title: '10. AI 플랫폼과 서비스' },
+      { id: 'ch11', title: '11. STEM과 미래 사회' }
+    ];
+
+    const SUMMARY_CARDS = [
+      // ================= Chapter 1 =================
+      {
+        id: 's1_1', chapter: 'ch1',
+        question: '인공지능(AI)의 정의와 다트머스 컨퍼런스가 정한 목표는 무엇인가?',
+        hint: '컴퓨터의 자율적 학습·판단 능력과 1956년 회의의 핵심 문구를 떠올려 보세요.',
+        answer: '인공지능이란 컴퓨터가 학습하고 생각하여 스스로 판단할 수 있도록 만드는 기술입니다. 다트머스 컨퍼런스에서 참가자들은 "사람의 다양한 능력을 컴퓨터가 대신할 수 있도록 하는 것"을 인공지능의 목표로 지정했습니다.',
+        tags: ['#인공지능정의', '#다트머스컨퍼런스']
+      },
+      {
+        id: 's1_2', chapter: 'ch1',
+        question: '인공지능의 순기능과 역기능에는 각각 어떤 것들이 있는가?',
+        hint: '순기능은 노동·자동화·격차 완화 측면이고, 역기능은 책임 소재와 예측 가능성 문제입니다.',
+        answer: '순기능으로는 노동 대체, 업무 자동화, 개인 능력 격차 완화 등이 있습니다. 반면 역기능으로는 멍청한 AI(오작동), 법적·윤리적 책임 소재 문제, 빈부격차 심화, 예측 불가능한 AI 등이 꼽힙니다.',
+        tags: ['#AI순기능', '#AI역기능', '#연습문제_빈출']
+      },
+      {
+        id: 's1_3', chapter: 'ch1',
+        question: '인공지능이 핵심 화두가 된 기술적 배경과 각국이 주목하는 경제적 이유는?',
+        hint: '데이터 폭발과 자본의 흐름(시장 규모) 두 가지 관점으로 정리해 보세요.',
+        answer: '빅데이터로 대변되는 데이터 양의 폭발적인 증가가 인공지능 부상의 핵심 원동력이 되었습니다. 세계 여러 국가가 인공지능 기술을 중요하게 여기는 이유는 거대한 인공지능 시장에 막대한 자본(돈)이 몰리기 때문입니다.',
+        tags: ['#빅데이터배경', '#AI시장가치']
+      },
+      {
+        id: 's1_4', chapter: 'ch1',
+        question: '인공지능 기술의 역사적 발전 사이클 5단계는 어떻게 흐르는가?',
+        hint: '시작과 끝은 태동기와 성숙기이며, 중간에 두 번의 암흑기(겨울)가 있습니다.',
+        answer: '인공지능 기술은 "태동기 → 1차 암흑기 → 성장기 → 2차 암흑기 → 성숙기"의 5단계 발전 사이클을 거쳐 왔습니다. 각 암흑기는 컴퓨팅 한계와 전문가 시스템의 한계 등으로 발생했습니다.',
+        tags: ['#AI발전사이클', '#인공지능겨울']
+      },
+      {
+        id: 's1_5', chapter: 'ch1',
+        question: '인공지능을 지적 수준·기능 발전·구현 방식에 따라 각각 어떻게 분류하는가?',
+        hint: '지적 수준은 3단계, 기능 발전은 4단계, 구현 방식은 2가지 방법론으로 나뉩니다.',
+        answer: '지적 수준에 따라 약인공지능·강인공지능·초인공지능으로 나뉘며, 기능 발전에는 단순 제어 프로그램·고전적 AI·머신러닝 도입 AI·딥러닝 도입 AI가 있습니다. 구현 방식은 지식 기반 방법론과 데이터 기반 방법론으로 구분됩니다.',
+        tags: ['#AI분류체계', '#약인공지능', '#지식기반_데이터기반']
+      },
+
+      // ================= Chapter 2 =================
+      {
+        id: 's2_1', chapter: 'ch2',
+        question: '규칙 기반 모델의 개념과 대표적인 챗봇 유형 3가지는 무엇인가?',
+        hint: '사람이 직접 행동을 코딩해 주는 모델이며, 챗봇은 규칙·AI·혼합형으로 나뉩니다.',
+        answer: '규칙 기반 모델은 사람이 하는 판단을 기계에게 맡기기 위해 사람이 일일이 프로그램으로 행동을 구현해 주는 모델입니다. 이를 활용한 대표 서비스인 챗봇은 규칙 기반 챗봇, 인공지능 기반 챗봇, 혼합형 챗봇으로 나뉩니다.',
+        tags: ['#규칙기반모델', '#챗봇유형']
+      },
+      {
+        id: 's2_2', chapter: 'ch2',
+        question: '규칙 기반 모델의 장점 4가지와 명확한 한계 3가지는 무엇인가?',
+        hint: '지식 표현과 구조화는 장점이지만, 스스로 배우지 못하는 점이 치명적 한계입니다.',
+        answer: '장점은 자연스러운 지식 표현, 통일된 구조, 지식과 과정의 분리, 사용자와의 상호작용입니다. 반면 규칙 간 불분명한 관계, 빈번한 규칙 수정 필요, 기계학습 불가능이라는 뚜렷한 한계가 있습니다.',
+        tags: ['#규칙기반장단점', '#학습불가능']
+      },
+      {
+        id: 's2_3', chapter: 'ch2',
+        question: '지식 기반 모델과 전문가 시스템은 각각 어떤 원리로 작동하는가?',
+        hint: '전문가의 노하우를 데이터베이스(지식베이스)에 넣어 일반인도 쓰게 만드는 시스템입니다.',
+        answer: '지식 기반 모델은 특정 분야의 전문 지식과 문제 해결용 사실·규칙이 저장된 데이터베이스를 활용합니다. 전문가 시스템은 인간의 전문 지식을 정리해 컴퓨터에 기억시켜 일반인도 전문 지식을 이용하도록 돕는 시스템입니다.',
+        tags: ['#지식기반모델', '#전문가시스템']
+      },
+      {
+        id: 's2_4', chapter: 'ch2',
+        question: '추천 시스템에서 협업 기반 추천과 콘텐츠 기반 추천의 핵심 차이는?',
+        hint: '유사한 "사람"의 성향을 보는지, 아이템 자체의 "내용"을 분석하는지 구분하세요.',
+        answer: '협업 기반 추천은 나와 유사한 성향을 가진 다른 사용자의 정보를 획득해 그들이 선호한 항목을 추천합니다. 반면 콘텐츠 기반 추천은 콘텐츠 자체의 속성과 내용을 분석해 비슷한 항목을 추천합니다.',
+        tags: ['#추천시스템', '#협업기반vs콘텐츠기반']
+      },
+      {
+        id: 's2_5', chapter: 'ch2',
+        question: '추천 시스템을 가장 적극적으로 활용하는 대표 글로벌 기업들은 어디인가?',
+        hint: '전자상거래, OTT 영상 스트리밍, 소셜 네트워크 분야의 대표 플랫폼들입니다.',
+        answer: '추천 시스템은 아마존(Amazon), 넷플릭스(Netflix), 페이스북(Facebook) 등 대규모 사용자를 대상으로 자사 제품이나 미디어 콘텐츠를 제공하는 기업에서 가장 활발하게 활용되고 있습니다.',
+        tags: ['#추천시스템활용', '#개인화추천']
+      },
+
+      // ================= Chapter 3 =================
+      {
+        id: 's3_1', chapter: 'ch3',
+        question: '특이점(Singularity)의 정의와 반(反)인공지능파 vs 친(親)인공지능파의 입장 차이는?',
+        hint: 'AI가 인간 지능을 초월하는 시점을 두고 통제 불능 위험과 성장통이라는 시각이 맞섭니다.',
+        answer: '특이점은 인공지능이 인간의 지능을 초월하는 시점을 말합니다. 반인공지능파는 사회적 불평등과 통제 불가능성을 우려하고, 친인공지능파는 생산 효율성과 노동 해방을 근거로 현재의 우려를 일시적 성장통으로 봅니다.',
+        tags: ['#특이점', '#반인공지능파', '#친인공지능파']
+      },
+      {
+        id: 's3_2', chapter: 'ch3',
+        question: '트롤리 딜레마란 무엇이며, AI 윤리에서 왜 중요하게 다뤄지는가?',
+        hint: '다수를 구하기 위해 소수를 희생할 수 있는지 묻는 사고실험이며, 대표 사례 2가지가 있습니다.',
+        answer: '트롤리 딜레마는 다섯 사람을 구하기 위해 한 사람을 희생시키는 것이 도덕적으로 허용되는지 묻는 윤리학 사고실험(트롤리 사례·육교 사례)입니다. 결국 인공지능에 어떤 윤리관의 데이터를 주입할지는 인간의 몫임을 보여줍니다.',
+        tags: ['#트롤리딜레마', '#AI윤리데이터']
+      },
+      {
+        id: 's3_3', chapter: 'ch3',
+        question: '아실로마 인공지능 원칙과 아이작 아시모프의 로봇 3원칙의 핵심 내용은?',
+        hint: '개발자 준칙 23가지와 로봇의 인간 보호·복종·자기방어 우선순위입니다.',
+        answer: '아실로마 인공지능 원칙은 AI 개발의 목적·윤리·가치에 관해 개발자들이 지켜야 할 23가지 준칙입니다. 로봇 3원칙은 아시모프가 제안한 로봇의 행동 규범으로, 인류와 인간 보호를 최우선으로 삼아 위험을 방지하고자 했습니다.',
+        tags: ['#아실로마원칙23개', '#로봇3원칙']
+      },
+
+      // ================= Chapter 4 =================
+      {
+        id: 's4_1', chapter: 'ch4',
+        question: 'AI의 불완전한 판단 사례와 IEEE가 전망한 미래 AI의 영향력은?',
+        hint: '자율주행 사고와 의료 오진 사례가 있으며, IEEE는 인류 역사적 혁명에 비유했습니다.',
+        answer: 'IEEE는 미래 AI 시스템이 농업혁명이나 산업혁명에 맞먹는 영향을 끼칠 역량을 가졌다고 평가했습니다. 그러나 실제로는 우버·테슬라 자율주행차 인명사고나 IBM 왓슨의 의료 오진처럼 불완전한 판단 사고도 발생하고 있습니다.',
+        tags: ['#IEEE', '#IBM왓슨오진', '#자율주행사고']
+      },
+      {
+        id: 's4_2', chapter: 'ch4',
+        question: '인공지능의 블랙박스(Black Box) 현상이란 무엇이며 왜 발생하는가?',
+        hint: '결과는 내놓지만 이유를 설명 못 하는 상태이며, 방대한 데이터 학습 특성 때문입니다.',
+        answer: '블랙박스란 AI 시스템이 내놓은 판단이나 결정 과정·방법에 대해 적절한 설명을 할 수 없는 상태를 말합니다. 방대한 데이터를 학습해 스스로 규칙을 찾는 과정에서 데이터의 불완전성과 불확실성이 얽히며 발생합니다.',
+        tags: ['#블랙박스현상', '#불확실한학습']
+      },
+      {
+        id: 's4_3', chapter: 'ch4',
+        question: '설명가능 인공지능(XAI)의 정의와 시각적 표현 기법 3가지는 무엇인가?',
+        hint: '결과 생성 과정을 사람이 이해하도록 풀어주는 기술이며, 트리·노드·모델 유추 방식이 있습니다.',
+        answer: '설명가능 인공지능(XAI)은 사용자가 AI의 동작과 최종 결과를 올바르게 이해·해석하도록 결과 생성 과정을 설명해 주는 기술입니다. 학습 과정 시각화 기법으로는 의사결정트리 이용하기, 신경망 노드에 설명 붙이기, 모델 유추하기가 있습니다.',
+        tags: ['#XAI', '#설명가능인공지능', '#의사결정트리']
+      },
+      {
+        id: 's4_4', chapter: 'ch4',
+        question: '설명가능 인공지능(XAI)의 역량평가 요소 5가지와 기대 효과는?',
+        hint: '개발자가 아닌 "사용자" 만족도를 비롯해 설명 수준, 신뢰성, 오류 수정 등을 평가합니다.',
+        answer: 'XAI 역량평가 요소에는 사용자 만족, 설명모델 수준, 업무수행 향상도, 신뢰성 평가, 오류 수정 수준이 있습니다. XAI가 활성화되면 신뢰성이 필수적인 의료·금융 등 제한적 분야를 넘어 다양한 산업으로 확산될 수 있습니다.',
+        tags: ['#XAI역량평가', '#사용자만족']
+      },
+
+      // ================= Chapter 5 =================
+      {
+        id: 's5_1', chapter: 'ch5',
+        question: '스튜어트 러셀 교수가 강조한 핵심과 AI 위협에 대한 대응 방안은?',
+        hint: '인간의 "통제력" 회복이 핵심이며, 법적 책임과 개인정보 보호가 필요합니다.',
+        answer: '스튜어트 러셀 교수는 인간이 인공지능에 대한 통제력을 되찾아야 한다고 강조했습니다. 존엄성 파괴와 프라이버시 침해, 초지능 기계의 위협에 맞서려면 명확한 책임 소재 규명과 프라이버시 보호가 필수적입니다.',
+        tags: ['#스튜어트러셀', '#초지능기계', '#책임소재']
+      },
+      {
+        id: 's5_2', chapter: 'ch5',
+        question: '인공지능의 3대 취약점 공격 유형과 각각의 대응 방안은 무엇인가?',
+        hint: '변조·주입·추출 공격을 구분하고, 훈련 포함·사전 학습·질의 횟수 조정을 연결하세요.',
+        answer: '데이터 변조 공격은 변조 관련 데이터를 학습에 포함해 훈련시키고, 악의적 데이터 주입 공격은 부정적 데이터 사전 학습으로 대응합니다. 모델 정보를 빼내는 데이터 추출 공격은 질의 횟수를 조정해 방어할 수 있습니다.',
+        tags: ['#AI보안공격', '#데이터추출공격', '#질의횟수조정']
+      },
+      {
+        id: 's5_3', chapter: 'ch5',
+        question: '보안 관제 패러다임의 변화와 AI 기반 침입탐지·악성코드 탐지의 장점은?',
+        hint: '단위 → 통합 → 빅데이터·AI 보안관제로 진화했으며, 수동 패턴 DB 한계를 자동화합니다.',
+        answer: '보안 관제는 "단위보안관제 → 통합보안관제 → 빅데이터와 인공지능을 활용한 보안관제"로 진화했습니다. 네트워크 침입탐지와 악성코드 탐지에 AI를 접목하면 기존 패턴 데이터베이스 생성의 한계를 넘어 탐지·대응을 자동화할 수 있습니다.',
+        tags: ['#보안관제패러다임', '#침입탐지시스템']
+      },
+      {
+        id: 's5_4', chapter: 'ch5',
+        question: '인공지능 보안 분야의 향후 핵심 과제 2가지는 무엇인가?',
+        hint: '조직 간 "데이터 협력"과 보안 담당자의 "역량 강화"입니다.',
+        answer: '인공지능 보안의 향후 과제는 기업과 기관 간 침입 데이터를 적극적으로 공유하는 체계 구축과, 고도화되는 AI 위협에 대응할 수 있는 보안 인력의 재교육입니다.',
+        tags: ['#AI보안과제', '#침입데이터공유']
+      },
+
+      // ================= Chapter 6 =================
+      {
+        id: 's6_1', chapter: 'ch6',
+        question: '일반적인 인공지능 서비스 개발 4단계 프로세스는 어떻게 진행되는가?',
+        hint: '재료를 모으고 다듬은 뒤 모델을 만들고 사용자에게 내보내는 순서입니다.',
+        answer: '일반적인 인공지능 서비스 개발은 "데이터 수집 → 데이터 저장/처리 → 프로그램 제작 → 서비스 배포"의 4단계 과정을 거쳐 완성됩니다.',
+        tags: ['#AI서비스개발과정', '#데이터수집부터배포']
+      },
+      {
+        id: 's6_2', chapter: 'ch6',
+        question: 'GPU와 GPGPU가 딥러닝과 인공지능 학습에 적합한 이유는 무엇인가?',
+        hint: '수천 개의 코어로 단순 반복 행렬 연산을 동시에 처리하는 "병렬 처리" 구조 때문입니다.',
+        answer: 'GPU는 수천 개의 코어로 구성된 병렬 처리 장치로, 그래픽 외 범용 연산을 위한 GPGPU 기술 도입 이후 AI 활용이 급증했습니다. 딥러닝 학습은 행렬곱과 미분 등 반복적 대량 연산이 많아 병렬 처리에 강한 GPU가 매우 적합합니다.',
+        tags: ['#GPU', '#GPGPU', '#병렬처리']
+      },
+      {
+        id: 's6_3', chapter: 'ch6',
+        question: '5G 통신의 3대 핵심 특성과 주요 성능 수치(속도·접속 수·지연시간)는?',
+        hint: '초고속·초연결·초저지연이며, 수치는 20Gbps / 100만 대 / 1ms입니다.',
+        answer: '5G는 초고속성, 초연결성, 초저지연성의 특성을 지녀 자율주행·VR·AR 구현의 기반이 됩니다. 최대 속도는 20Gbps, 단위 면적당 접속 가능 기기는 100만 대 이상, 지연 시간은 1ms 수준입니다.',
+        tags: ['#5G특성', '#초저지연1ms', '#20Gbps']
+      },
+      {
+        id: 's6_4', chapter: 'ch6',
+        question: '클라우드 컴퓨팅의 장단점과 서비스 유형(IaaS·PaaS·SaaS·AIaaS)의 차이는?',
+        hint: '유연한 인프라가 장점이지만 비용·보안 우려가 있으며, AIaaS는 AI 기능을 API로 빌려줍니다.',
+        answer: '클라우드는 신속·유연한 인프라 관리와 글로벌 확장이 장점이지만 비용 부담과 데이터 보관 불안이 단점입니다. 관리 수준에 따라 IaaS·PaaS·SaaS로 나뉘며, AIaaS는 클라우드에서 AI 프레임워크와 API를 저렴하고 쉽게 쓰게 해 줍니다.',
+        tags: ['#클라우드컴퓨팅', '#IaaS_PaaS_SaaS', '#AIaaS']
+      },
+      {
+        id: 's6_5', chapter: 'ch6',
+        question: '사물인터넷(IoT)의 3대 핵심 기술과 AIoT(지능형 사물인터넷)의 특징은?',
+        hint: '센싱·네트워크·인터페이스 기술이 기반이며, AIoT는 기기 스스로 판단·조치합니다.',
+        answer: '사물인터넷(IoT)은 센싱 기술, 유무선 네트워크 기술, 서비스 인터페이스 기술을 바탕으로 사물을 인터넷에 연결합니다. 여기에 AI가 결합된 AIoT는 기기가 대용량 데이터를 수집·분석해 스스로 문제를 인지하고 조치할 수 있습니다.',
+        tags: ['#사물인터넷', '#IoT핵심기술', '#AIoT']
+      },
+
+      // ================= Chapter 7 =================
+      {
+        id: 's7_1', chapter: 'ch7',
+        question: '빅데이터의 정의와 확장된 7V 특징은 무엇인가?',
+        hint: '기본 3V(크기·속도·다양성)에 신뢰성·가치·타당성·휘발성이 더해진 7가지 영문 V입니다.',
+        answer: '빅데이터는 디지털 환경에서 짧은 주기로 생성되는 수치·문자·영상 포함 대규모 데이터입니다. 7V 특징은 크기(Volume), 속도(Velocity), 다양성(Variety), 신뢰성(Veracity), 가치(Value), 타당성(Validity), 휘발성(Volatility)입니다.',
+        tags: ['#빅데이터7V', '#3V확장']
+      },
+      {
+        id: 's7_2', chapter: 'ch7',
+        question: '정형·반정형·비정형 데이터의 차이와 AI와의 상호보완 관계는?',
+        hint: '테이블(정형), 스키마·메타데이터 포함(반정형), 규칙 없음(비정형)으로 구분됩니다.',
+        answer: '정형 데이터는 스프레드시트처럼 규칙에 맞게 저장되며, 반정형 데이터(XML, JSON, 로그 등)는 테이블은 아니지만 스키마와 메타데이터를 가집니다. 규칙이 없는 비정형 데이터까지 포함한 빅데이터는 AI의 원료가 되고, AI는 이를 부가가치로 바꿉니다.',
+        tags: ['#정형반정형비정형', '#데이터유형']
+      },
+      {
+        id: 's7_3', chapter: 'ch7',
+        question: '빅데이터 규제의 두 방식(포지티브 vs 네거티브)과 가명정보의 개념은?',
+        hint: '원칙 금지(포지티브) vs 원칙 허용(네거티브), 그리고 추가 정보 없이 식별 불가능하게 만든 정보입니다.',
+        answer: '포지티브 규제는 원칙적 금지 후 예외 허용 방식이고, 네거티브 규제는 원칙적 허용 후 예외 금지 방식입니다. 가명정보는 개인정보의 일부를 삭제·대체하는 가명처리를 거쳐 추가 정보 없이는 특정 개인을 식별할 수 없도록 만든 정보입니다.',
+        tags: ['#포지티브vs네거티브', '#가명정보', '#가명처리']
+      },
+      {
+        id: 's7_4', chapter: 'ch7',
+        question: '정부의 공공데이터 개방 정책이 중요한 이유와 나아가야 할 방향은?',
+        hint: '민간의 서비스 개발 비용을 줄여주며, 양뿐만 아니라 다양성과 신속성이 중요합니다.',
+        answer: '정부가 보유한 방대한 공공데이터를 개방하면 민간 기업이 큰 수고 없이 혁신 서비스를 개발할 수 있습니다. 이를 위해 정부는 명확한 법적 가이드라인을 제시하고, 데이터의 양뿐 아니라 다양성과 신속성을 고려해 개방해야 합니다.',
+        tags: ['#공공데이터개방', '#데이터가이드라인']
+      },
+
+      // ================= Chapter 8 =================
+      {
+        id: 's8_1', chapter: 'ch8',
+        question: '머신러닝과 딥러닝의 핵심 차이점 3가지는 무엇인가?',
+        hint: '특징 추출 시 "사람의 개입", 필요한 "데이터 양", 그리고 "심층신경망" 사용 여부입니다.',
+        answer: '머신러닝은 데이터에서 스스로 규칙을 찾는 기술이고, 딥러닝은 여러 은닉층을 가진 인공신경망으로 학습하는 기술입니다. 둘의 핵심 차이는 인간의 개입 유무, 데이터 의존도, 심층신경망 사용 여부입니다.',
+        tags: ['#머신러닝vs딥러닝', '#심층신경망']
+      },
+      {
+        id: 's8_2', chapter: 'ch8',
+        question: '머신러닝의 3대 학습 방식(지도·비지도·강화학습)은 어떻게 구분되는가?',
+        hint: '정답 레이블 유무와 "보상"을 통한 행동 최적화 기준으로 구분합니다.',
+        answer: '지도학습은 문제와 정답을 함께 학습해 미지의 답을 예측하고, 비지도학습은 정답 없이 입력 데이터만으로 규칙성을 찾습니다. 강화학습은 에이전트가 환경 속에서 행동에 대한 보상을 받으며 최적의 행동을 학습합니다.',
+        tags: ['#지도학습', '#비지도학습', '#강화학습']
+      },
+      {
+        id: 's8_3', chapter: 'ch8',
+        question: '지도학습의 대표적 분류(Classification) 알고리즘 4가지는 무엇인가?',
+        hint: '가까운 K개 이웃, 경계선 분류(SVM), 나무 규칙, 확률 기반 회귀 모델입니다.',
+        answer: '분류 알고리즘에는 가까운 K개 이웃을 참조하는 KNN, 그룹 경계를 찾는 서포트 벡터 머신(SVM), 나무 형태로 규칙을 나누는 의사결정나무, 0~1 사이 확률로 범주를 나누는 로지스틱 회귀가 있습니다.',
+        tags: ['#분류알고리즘', '#KNN_SVM', '#로지스틱회귀']
+      },
+      {
+        id: 's8_4', chapter: 'ch8',
+        question: '비지도학습의 군집화(Clustering) 알고리즘과 강화학습 알고리즘의 종류는?',
+        hint: '군집화는 거리(K-평균)와 밀도(DBSCAN), 강화학습은 Q-러닝과 신경망 결합 DQN입니다.',
+        answer: '군집화 알고리즘에는 데이터 간 거리를 이용하는 K-평균 군집화와 데이터 밀집도를 이용하는 밀도기반 클러스터링(DBSCAN)이 있습니다. 강화학습에는 모델 없는 알고리즘, 미래 보상을 업데이트하는 큐러닝(Q-learning), 여기에 신경망을 결합한 딥큐러닝(DQN)이 있습니다.',
+        tags: ['#군집화_K평균_DBSCAN', '#큐러닝_DQN']
+      },
+      {
+        id: 's8_5', chapter: 'ch8',
+        question: '머신러닝이 해결해야 할 주요 도전 과제 3가지는 무엇인가?',
+        hint: '학습 재료의 양, 훈련 데이터에만 너무 맞춰지는 현상, 새로운 상황 대처 능력입니다.',
+        answer: '머신러닝은 충분한 양질의 데이터 확보, 훈련 데이터에만 지나치게 최적화되어 실제 예측력이 떨어지는 과적합(Overfitting) 현상, 그리고 환경 변화에 대한 유연성 부족이라는 해결 과제를 안고 있습니다.',
+        tags: ['#머신러닝과제', '#과적합현상']
+      },
+
+      // ================= Chapter 9 =================
+      {
+        id: 's9_1', chapter: 'ch9',
+        question: '퍼셉트론, 제프리 힌튼의 사전훈련, 순전파와 손실함수의 개념은?',
+        hint: '신경망의 기원(퍼셉트론), 가중치 초기값 문제 해결(사전훈련), 예측-실제 오차 측정(손실함수)입니다.',
+        answer: '퍼셉트론은 다수 신호를 입력받아 하나의 신호를 출력하는 신경망의 기원이며, 제프리 힌튼은 계층별 사전훈련으로 깊은 신경망 학습을 가능케 했습니다. 입력층에서 출력층으로 계산하는 과정이 순전파이며, 예측값과 실제값의 차이를 구하는 것이 손실함수입니다.',
+        tags: ['#퍼셉트론', '#제프리힌튼_사전훈련', '#순전파_손실함수']
+      },
+      {
+        id: 's9_2', chapter: 'ch9',
+        question: '활성화 함수(Activation Function)의 역할과 대표 종류 5가지는 무엇인가?',
+        hint: '뉴런의 출력을 결정하는 함수로, S자형 시그모이드부터 렐루, 확률 정규화 소프트맥스까지 있습니다.',
+        answer: '활성화 함수는 각 뉴런이 입력을 받아 다음 층으로 보낼 출력을 계산하는 함수입니다. 대표적으로 시그모이드, 하이퍼블릭 탄젠트(tanh), 렐루(ReLU), 음수 기울기를 반영한 리키렐루(Leaky ReLU), 총합이 1인 확률로 바꾸는 소프트맥스 함수가 있습니다.',
+        tags: ['#활성화함수', '#시그모이드_렐루', '#소프트맥스']
+      },
+      {
+        id: 's9_3', chapter: 'ch9',
+        question: '심층 순방향 신경망(DFN), 순환 신경망(RNN), LSTM의 핵심 차이는?',
+        hint: '가장 기본(DFN), 시간 연속성 데이터 처리(RNN), 장기 기억 메모리 셀 추가(LSTM)입니다.',
+        answer: '심층 순방향 신경망(DFN)은 가장 기본적인 딥러닝 구조이고, 순환 신경망(RNN)은 시계열처럼 시간 연속성이 있는 데이터를 처리합니다. LSTM은 신경망 내부에 메모리 셀과 게이트를 두어 먼 과거의 데이터까지 기억할 수 있도록 RNN을 개선했습니다.',
+        tags: ['#DFN', '#RNN_시계열', '#LSTM메모리']
+      },
+      {
+        id: 's9_4', chapter: 'ch9',
+        question: '합성곱 신경망(CNN)의 3가지 핵심 계층과 각각의 역할은 무엇인가?',
+        hint: '인간 시각을 모방한 모델로, 특징 추출 → 크기 축소/강조 → 최종 분류 순서로 작동합니다.',
+        answer: 'CNN은 인간의 시각 처리 방식을 모방한 신경망으로 합성곱층, 풀링층, 완전연결층으로 구성됩니다. 합성곱층은 이미지 특징을 추출하고, 풀링층은 특성 맵 크기를 줄이거나 강조하며, 완전연결층은 추출된 특징을 최종 분류합니다.',
+        tags: ['#CNN합성곱신경망', '#합성곱_풀링_완전연결']
+      },
+      {
+        id: 's9_5', chapter: 'ch9',
+        question: '워드 임베딩(Word Embedding) 기법 4가지와 적대적 생성 신경망(GAN)의 원리는?',
+        hint: '단어를 벡터로 바꾸는 4가지 기법과, 생성자·판별자 두 신경망의 경쟁 원리입니다.',
+        answer: '워드 임베딩은 단어를 벡터로 표현하는 기법으로 원-핫 인코딩, 워드투벡터(Word2Vec), TF-IDF, 부분 단어 개념을 쓴 FastText가 있습니다. GAN은 생성 모델과 판별 모델 두 신경망이 서로 경쟁하면서 더 정교한 가짜 데이터를 만들어 내는 기법입니다.',
+        tags: ['#워드임베딩', '#FastText_TFIDF', '#GAN적대적생성']
+      },
+
+      // ================= Chapter 10 =================
+      {
+        id: 's10_1', chapter: 'ch10',
+        question: '플랫폼의 정의, 과거 파이프라인 방식과의 차이, 수익모델별 3가지 유형은?',
+        hint: '공급과 수요를 잇는 매개체이며, 수수료(중개형)·자사제품 판매(락인형)·광고 판매(광고형)로 나뉩니다.',
+        answer: '플랫폼은 대규모 공급과 수요를 연결하는 매개체로, 일방적 정보 전달인 과거 파이프라인 방식과 달리 경계 붕괴와 다자 참여가 특징입니다. 수익모델에 따라 중개형(수수료), 락인형(자사 제품 판매 극대화), 광고형(광고 수익)으로 구분됩니다.',
+        tags: ['#플랫폼수익모델', '#중개_락인_광고형']
+      },
+      {
+        id: 's10_2', chapter: 'ch10',
+        question: '글로벌 IT 기업(AWS·MS·구글·IBM)의 클라우드 AI 플랫폼과 국내 시장의 특징은?',
+        hint: '아마존 렉스, MS 애저, IBM 왓슨 애니웨어가 있으며, 국내는 음성·자연어 처리와 컨설팅이 주력입니다.',
+        answer: '아마존 AWS는 대화형 서비스용 "렉스(Lex)", MS는 "애저(Azure)", IBM은 "왓슨 애니웨어"를 클라우드 AI 플랫폼으로 제공합니다. 국내 시장은 해외 기업 점유율이 높으나 컨설팅 비즈니스와 음성 인식·자연어 처리 특화 틈새시장을 공략하고 있습니다.',
+        tags: ['#아마존렉스', '#MS애저', '#왓슨애니웨어']
+      },
+      {
+        id: 's10_3', chapter: 'ch10',
+        question: '일상과 산업에 적용된 대표적인 인공지능 서비스 6가지는 무엇인가?',
+        hint: '무인 매장, 물류, 의료, 숙박, 고령층 돌봄, 정서 교감 로봇 분야를 떠올려 보세요.',
+        answer: '인공지능 기술을 활용해 사람들에게 편의를 제공하는 대표적 서비스로는 무인 스토어(아마존 고 등), AI 배송, AI 헬스케어, AI 호텔, 초고령사회를 대비한 시니어케어 AI, 정서적 동반자 역할을 하는 반려로봇 등이 있습니다.',
+        tags: ['#AI서비스사례', '#시니어케어AI', '#반려로봇']
+      },
+
+      // ================= Chapter 11 =================
+      {
+        id: 's11_1', chapter: 'ch11',
+        question: 'STEM 교육의 의미와 세계적으로 강조되는 이유 3가지는 무엇인가?',
+        hint: '과학·기술·공학·수학의 결합 학습이며, 인재 부족 해결과 문제해결력·자아발전이 목적입니다.',
+        answer: 'STEM은 과학(Science), 기술(Technology), 공학(Engineering), 수학(Mathematics)을 결합한 설계 기반 융합 학습입니다. 기술·공학 분야 전문가 부족 해결, 창의적 문제해결 능력 향상, 개인의 자아발전을 위해 세계적으로 강조되고 있습니다.',
+        tags: ['#STEM교육', '#융합학습']
+      },
+      {
+        id: 's11_2', chapter: 'ch11',
+        question: '일반적인 문제해결 과정 5단계와 소프트웨어 제작 과정 5단계의 차이는?',
+        hint: '공통적으로 문제인식으로 시작해 평가로 끝나며, SW 제작은 설계(추상화)·구현(코딩)·디버깅을 거칩니다.',
+        answer: '일반 문제해결 과정은 "문제인식 → 문제 정의 → 해결책 고안 → 실천 → 평가" 순입니다. 소프트웨어 제작 과정은 "문제인식(자료 분석) → 소프트웨어 설계(추상화·알고리즘) → 구현(코딩) → 디버깅과 시뮬레이션 → 평가"로 진행됩니다.',
+        tags: ['#소프트웨어제작과정', '#문제해결과정']
+      },
+      {
+        id: 's11_3', chapter: 'ch11',
+        question: 'AI 창작물 대표 사례 3가지와 현행 우리나라 저작권법상 보호 여부는?',
+        hint: '초상화 경매, 일본 문학상 소설, 팝 앨범 작곡 사례가 있으며, 저작물은 "인간"의 표현으로 정의됩니다.',
+        answer: 'AI 그림 <애드먼드 벨라미의 초상화>(약 5억 원 낙찰), 일본 소설 <컴퓨터가 소설을 쓴 날>, 가수 타린 서던의 AI 작곡 앨범 등이 화제가 되었습니다. 그러나 현행 한국 저작권법은 저작물을 "인간"의 사상·감정 표현물로 정의해 AI 창작물은 보호받지 못합니다.',
+        tags: ['#AI창작물', '#저작권법과AI']
+      },
+      {
+        id: 's11_4', chapter: 'ch11',
+        question: '로봇세(Robot Tax)의 개념과 정부가 로봇세 도입을 논의하는 3가지 이유는?',
+        hint: '로봇을 "전자인간"으로 보고 부과하는 세금이며, 세수·재교육 지원·고용 중립성 확보가 목적입니다.',
+        answer: '로봇세는 로봇의 노동으로 창출되는 경제적 가치에 대해 로봇 소유 기업·개인에게 부과하는 세금입니다. 정부는 줄어든 소득세를 보충할 세수 확보, 실직자 재교육 및 생활 지원, 인간 노동과 로봇 도입 간 고용의 중립성 유지를 위해 도입을 검토합니다.',
+        tags: ['#로봇세', '#고용의중립성', '#전자인간']
+      }
+    ];
+
+    const QUIZ_ITEMS = [
+      // ================= Chapter 1 Quiz =================
+      {
+        id: 'q1_b1', chapter: 'ch1', type: 'blank',
+        question: '( ____ )이란 컴퓨터가 학습하고 생각하여 스스로 판단할 수 있도록 만드는 기술을 말합니다.',
+        answer: '인공지능',
+        aliases: ['AI', '인공지능(AI)'],
+        explanation: '인공지능(AI)은 인간의 학습·추론·판단 능력을 컴퓨터로 구현하는 핵심 기술입니다.'
+      },
+      {
+        id: 'q1_b2', chapter: 'ch1', type: 'blank',
+        question: '( ____ )이란 자동차, 기계, 가정용 기기 등의 사물에 센서 및 API를 부착해 실시간으로 인터넷을 통해 데이터를 주고받는 기술이나 환경을 말합니다.',
+        answer: '사물인터넷',
+        aliases: ['IoT', '사물인터넷(IoT)'],
+        explanation: '사물인터넷(IoT)은 각종 사물에 센서와 통신 기능을 내장해 인터넷에 연결하는 기술입니다.'
+      },
+      {
+        id: 'q1_b3', chapter: 'ch1', type: 'blank',
+        question: '( ____ )는 기계가 사람처럼 지능적으로 동작할 수 있는지 판단하는 테스트입니다.',
+        answer: '튜링 테스트',
+        aliases: ['튜링테스트'],
+        explanation: '앨런 튜링이 제안한 테스트로, 대화 상대가 인간인지 기계인지 구별할 수 없으면 지능을 갖춘 것으로 판정합니다.'
+      },
+      {
+        id: 'q1_b4', chapter: 'ch1', type: 'blank',
+        question: '인공신경망 알고리즘은 입력층, ( ____ ), 출력층으로 구분됩니다.',
+        answer: '은닉층',
+        aliases: ['Hidden Layer'],
+        explanation: '인공신경망은 데이터를 받아들이는 입력층, 특징을 연산하는 은닉층, 결과를 내보내는 출력층으로 구성됩니다.'
+      },
+      {
+        id: 'q1_b5', chapter: 'ch1', type: 'blank',
+        question: '( ____ )은 기본적으로 알고리즘을 이용해 데이터를 분석하고, 분석을 통해 학습하며, 학습한 내용을 기반으로 판단이나 예측을 합니다.',
+        answer: '머신러닝',
+        aliases: ['기계학습', 'Machine Learning'],
+        explanation: '머신러닝은 명시적 규칙 코딩 대신 데이터 분석과 학습을 통해 스스로 예측·판단 모델을 구축합니다.'
+      },
+      {
+        id: 'q1_b6', chapter: 'ch1', type: 'blank',
+        question: '( ____ )은 인공신경망에서 발전한 형태의 인공지능으로, 인간 뇌의 뉴런과 유사한 입력층, 은닉층, 출력층을 활용해 데이터를 학습합니다.',
+        answer: '딥러닝',
+        aliases: ['심층학습', 'Deep Learning'],
+        explanation: '딥러닝은 다수의 은닉층을 가진 심층신경망을 활용하는 머신러닝의 핵심 분야입니다.'
+      },
+      {
+        id: 'q1_b7', chapter: 'ch1', type: 'blank',
+        question: '( ____ )은 어떠한 목적에 최적화된 알고리즘으로, 적당한 규칙에 의해 구현되며 현재의 인공지능 대부분이 이 수준에 머물러 있습니다.',
+        answer: '약인공지능',
+        aliases: ['약AI', 'Weak AI'],
+        explanation: '특정 문제 해결에 특화된 현재 상용 AI(검색, 번역, 바둑 등)는 모두 약인공지능에 해당합니다.'
+      },
+      {
+        id: 'q1_b8', chapter: 'ch1', type: 'blank',
+        question: '( ____ )이란 인공지능의 발전이 가속화되어 모든 인류의 지성을 합친 것보다 더 뛰어난 초인공지능이 출현하는 시점을 말합니다.',
+        answer: '특이점',
+        aliases: ['싱귤래리티', 'Singularity'],
+        explanation: '특이점(Singularity)은 AI가 인류 전체의 지성을 초월하는 임계 시점을 가리킵니다.'
+      },
+      {
+        id: 'q1_m1', chapter: 'ch1', type: 'mcq',
+        question: '다음 중 인공지능에 대한 설명이 아닌 것은?',
+        options: [
+          '컴퓨터가 인간의 지능적인 행동을 모방할 수 있도록 하는 소프트웨어',
+          '무엇인가를 이해하고 배우는 능력으로, 오직 인간에게만 있는 고유의 성질(지능)',
+          '컴퓨터가 학습하고 생각하여 스스로 판단할 수 있도록 만드는 기술',
+          '지성을 갖춘 존재 또는 시스템에 의해 만들어진 인공적인 지능',
+          '사고, 학습, 자기계발 등을 컴퓨터가 할 수 있도록 하는 방법을 연구하는 컴퓨터공학 및 정보기술의 한 분야'
+        ],
+        answerIndex: 1,
+        explanation: '②번은 인간 고유의 "자연 지능"에 대한 설명이며, 인공지능은 이를 기계로 구현한 기술입니다.'
+      },
+      {
+        id: 'q1_m2', chapter: 'ch1', type: 'mcq',
+        question: '다음 중 인공지능의 순기능이 아닌 것은? (PDF 복수 정답 중 대표 오답 선택)',
+        options: [
+          '소득 평준화 (빈부격차 심화 유발)',
+          '노동 대체',
+          '개인 능력 격차 완화',
+          '자동화',
+          'AI의 예측 불가능성'
+        ],
+        answerIndex: 0,
+        explanation: '원문 문제에서는 ① 소득 평준화(실제로는 빈부격차 심화가 역기능)와 ⑤ AI의 예측 불가능성이 순기능이 아닌 항목입니다.'
+      },
+      {
+        id: 'q1_m3', chapter: 'ch1', type: 'mcq',
+        question: '인공지능의 기능 발전에 따른 분류에 해당하지 않는 것은?',
+        options: [
+          '단순 제어 프로그램',
+          '고전적 인공지능',
+          '초인공지능',
+          '딥러닝이 도입된 인공지능',
+          '머신러닝이 도입된 인공지능'
+        ],
+        answerIndex: 2,
+        explanation: '③ 초인공지능은 기능 발전이 아니라 "지적 수준"에 따른 분류(약·강·초인공지능)에 속합니다.'
+      },
+      {
+        id: 'q1_m4', chapter: 'ch1', type: 'mcq',
+        question: '다음 설명을 읽고 무엇에 대한 설명인지 고르시오.\n«이것은 유한한 시간 내에 특정 문제를 해결하기 위한 일련의 순서에 따른 계산 및 풀이 절차의 집합으로, 일반적으로 입력층, 은닉층, 출력층으로 구분됩니다.»',
+        options: [
+          '머신러닝',
+          '딥러닝',
+          '뇌 신경망 회로',
+          '전문가 시스템',
+          '인공신경망'
+        ],
+        answerIndex: 4,
+        explanation: '입력층·은닉층·출력층 구조로 이루어진 계산 절차의 집합은 "인공신경망"입니다.'
+      },
+      {
+        id: 'q1_m5', chapter: 'ch1', type: 'mcq',
+        question: '인공지능의 두 번째 겨울(2차 암흑기)은 어떤 기술적 한계로 인하여 발생했는가?',
+        options: [
+          '컴퓨터 하드웨어',
+          '전문가 시스템',
+          '뉴럴 네트워크',
+          '인공신경망',
+          '정보시스템'
+        ],
+        answerIndex: 1,
+        explanation: '1980년대 각광받던 "전문가 시스템"의 유지보수 비용 증가와 지식 확장의 한계로 2차 암흑기가 찾아왔습니다.'
+      },
+      {
+        id: 'q1_m6', chapter: 'ch1', type: 'mcq',
+        question: '다음 중 약인공지능의 예로 알맞지 않은 것은?',
+        options: [
+          '스팸메일 필터링',
+          '비서로봇 (인간 수준의 범용 지능 로봇)',
+          '검색 서비스',
+          '유튜브 영상 추천',
+          '구글번역'
+        ],
+        answerIndex: 1,
+        explanation: '스팸 필터링, 검색, 영상 추천, 번역은 특정 영역에 최적화된 약인공지능이며, 인간처럼 다방면을 수행하는 비서로봇은 강인공지능 범주에 가깝습니다.'
+      },
+      {
+        id: 'q1_m7', chapter: 'ch1', type: 'mcq',
+        question: '다음 중 지식 기반 방법론의 핵심 영역이 아닌 것은?',
+        options: [
+          '행동',
+          '추출',
+          '인지',
+          '추론',
+          '학습'
+        ],
+        answerIndex: 1,
+        explanation: '지식 기반 방법론의 핵심 영역은 인지, 추론, 학습, 행동입니다. "추출"은 해당하지 않습니다.'
+      },
+      {
+        id: 'q1_m8', chapter: 'ch1', type: 'mcq',
+        question: '다음 중 인지 영역에 해당하지 않는 것은?',
+        options: [
+          '이미지/동영상 인식',
+          '새로운 지식 축적',
+          '자연어 처리',
+          '글씨/음성 인식',
+          '통·번역'
+        ],
+        answerIndex: 1,
+        explanation: '② 새로운 지식 축적은 "학습" 영역에 해당하며, 나머지는 외부 정보를 받아들이는 인지 영역입니다.'
+      },
+
+      // ================= Chapter 2 Quiz =================
+      {
+        id: 'q2_b1', chapter: 'ch2', type: 'blank',
+        question: '( ____ )이란 사람이 하는 판단을 기계에게 맡기는 모델로, 사람이 일일이 프로그램으로 행동을 구현해 주는 것을 말합니다.',
+        answer: '규칙 기반 모델',
+        aliases: ['규칙기반모델', '규칙 기반 시스템'],
+        explanation: '규칙 기반 모델은 조건(If)-행동(Then) 규칙을 사람이 직접 코딩하여 작동하는 방식입니다.'
+      },
+      {
+        id: 'q2_b2', chapter: 'ch2', type: 'blank',
+        question: '( ____ )은 사용자 질의 키워드에 대해 규칙 집합(또는 데이터베이스)에 미리 정의된 키워드와 매칭되는 것이 있는지 찾아 답변하는 방식입니다.',
+        answer: '규칙 기반 챗봇',
+        aliases: ['규칙기반챗봇'],
+        explanation: '사전 정의된 시나리오와 키워드 매칭으로 응답하는 방식이 규칙 기반 챗봇입니다.'
+      },
+      {
+        id: 'q2_b3', chapter: 'ch2', type: 'blank',
+        question: '( ____ )은 콘텐츠의 내용에 기반하거나 사람들의 성향에 대한 정보를 취득한 후 개인화된 맞춤 콘텐츠를 추천하는 시스템입니다.',
+        answer: '추천 시스템',
+        aliases: ['추천시스템'],
+        explanation: '추천 시스템은 사용자 행동 데이터나 콘텐츠 속성을 분석해 맞춤형 아이템을 제안합니다.'
+      },
+      {
+        id: 'q2_b4', chapter: 'ch2', type: 'blank',
+        question: '( ____ )은 유사한 사용자의 성향 정보를 획득한 후 추천하는 방법입니다.',
+        answer: '협업 기반 추천',
+        aliases: ['협업 필터링', '협업기반추천'],
+        explanation: '협업 기반 추천은 비슷한 취향을 가진 다른 사용자들의 선택 데이터를 활용합니다.'
+      },
+      {
+        id: 'q2_b5', chapter: 'ch2', type: 'blank',
+        question: '( ____ )은 콘텐츠에 대한 분석을 기반으로 추천하는 방법입니다.',
+        answer: '콘텐츠 기반 추천',
+        aliases: ['콘텐츠기반추천'],
+        explanation: '콘텐츠 기반 추천은 아이템의 장르·키워드·속성 등 내용 분석을 토대로 유사 항목을 추천합니다.'
+      },
+      {
+        id: 'q2_b6', chapter: 'ch2', type: 'blank',
+        question: '( ____ )은 나와 비슷한 성향을 지닌 사용자의 데이터를 기반으로 그 사람이 구매한 상품을 추천하는 방식입니다.',
+        answer: '사용자 기반 추천',
+        aliases: ['사용자기반추천', '사용자 기반 협업 필터링'],
+        explanation: '협업 기반 추천 중 사용자 간 유사도를 계산해 추천하는 방식이 사용자 기반 추천입니다.'
+      },
+      {
+        id: 'q2_b7', chapter: 'ch2', type: 'blank',
+        question: '( ____ ) 현상이란 인터넷 정보 제공자가 이용자에게 맞춤형 정보를 제공하기 때문에 이용자는 걸러진 정보만을 접하게 되는 현상입니다.',
+        answer: '필터 버블',
+        aliases: ['필터버블', 'Filter Bubble'],
+        explanation: '필터 버블은 알고리즘의 개인화 추천으로 인해 확증 편향과 정보 편식이 심화되는 현상입니다.'
+      },
+      {
+        id: 'q2_m1', chapter: 'ch2', type: 'mcq',
+        question: '규칙 기반 모델의 구성 요소 중 규칙 조건 평가 및 행동 실행을 담당하는 것은?',
+        options: [
+          '규칙 집합',
+          '규칙 엔진',
+          '규칙 학습',
+          '규칙 결과',
+          '규칙 연구'
+        ],
+        answerIndex: 1,
+        explanation: '규칙 집합에 저장된 조건을 평가하고 실제 행동을 실행하는 핵심 모듈은 "규칙 엔진"입니다.'
+      },
+      {
+        id: 'q2_m2', chapter: 'ch2', type: 'mcq',
+        question: '규칙 기반 모델을 이용한 대표적인 서비스는 무엇인가?',
+        options: [
+          '머신러닝',
+          'SNS',
+          '인터넷',
+          '딥러닝',
+          '챗봇'
+        ],
+        answerIndex: 4,
+        explanation: '정해진 시나리오와 키워드로 고객 응대를 수행하는 "챗봇"이 대표적인 규칙 기반 서비스입니다.'
+      },
+      {
+        id: 'q2_m3', chapter: 'ch2', type: 'mcq',
+        question: '다음 중 규칙 기반 모델의 장점이 아닌 것은?',
+        options: [
+          '통일된 구조의 규칙 생성이 가능하다.',
+          '지식과 과정의 분리가 가능하다.',
+          '사용자와의 상호작용이 가능하다.',
+          '기계학습이 가능하다.',
+          '자연스러운 지식 표현이 가능하다.'
+        ],
+        answerIndex: 3,
+        explanation: '스스로 데이터를 통해 학습하는 "기계학습이 불가능하다"는 점이 규칙 기반 모델의 가장 큰 한계입니다.'
+      },
+      {
+        id: 'q2_m4', chapter: 'ch2', type: 'mcq',
+        question: '다음 중 전문가 시스템의 구성 요소가 아닌 것은?',
+        options: [
+          '지식베이스',
+          '추론 엔진',
+          '설명 모듈',
+          '사용자 인터페이스',
+          '사용자'
+        ],
+        answerIndex: 4,
+        explanation: '전문가 시스템은 지식베이스, 추론 엔진, 설명 모듈, 사용자 인터페이스 등으로 구성되며 "사용자" 자체는 시스템 구성 요소가 아닙니다.'
+      },
+      {
+        id: 'q2_m5', chapter: 'ch2', type: 'mcq',
+        question: '다음 중 추천 시스템의 한계가 아닌 것은?',
+        options: [
+          '롱테일 문제',
+          '콜드 스타트 문제',
+          '필터 버블 현상',
+          '풍부한 데이터',
+          '계산 효율 저하'
+        ],
+        answerIndex: 3,
+        explanation: '풍부한 데이터는 추천 시스템의 성능을 높이는 자산이며, 나머지는 모두 추천 시스템의 대표적 한계입니다.'
+      },
+      {
+        id: 'q2_m6', chapter: 'ch2', type: 'mcq',
+        question: '다음 설명을 읽고 A에 들어갈 알맞은 용어를 고르시오.\n«협업 기반 추천 시스템에 사용자에 대한 데이터가 하나도 저장되어 있지 않다면 신규 사용자에게는 어떠한 아이템도 추천할 수 없게 됩니다. A(이)란 이러한 상황을 일컫는 말로, "새로 시작할 때의 곤란함"을 의미합니다.»',
+        options: [
+          '콜드 스타트',
+          '롱테일',
+          '머신러닝',
+          '인공지능',
+          '전문가 시스템'
+        ],
+        answerIndex: 0,
+        explanation: '신규 사용자나 신규 아이템에 대한 초기 데이터가 부족해 추천이 어려운 현상을 "콜드 스타트(Cold Start)"라고 합니다.'
+      },
+      {
+        id: 'q2_m7', chapter: 'ch2', type: 'mcq',
+        question: '다음 중 콘텐츠 기반 추천에 대한 설명이 아닌 것은?',
+        options: [
+          '협업 기반 추천과 다른 방법으로 추천 시스템을 구현한다.',
+          '사용자 기반 추천과 아이템 기반 추천이 이에 해당한다.',
+          '다양한 형식의 항목 추천이 어렵다.',
+          '콘텐츠에 대한 분석을 기반으로 추천하는 방법이다.',
+          '협업 기반 추천의 한계 극복을 위해 등장하였다.'
+        ],
+        answerIndex: 1,
+        explanation: '② 사용자 기반 추천과 아이템 기반 추천은 "협업 기반 추천"의 세부 유형입니다.'
+      },
+
+      // ================= Chapter 3 Quiz =================
+      {
+        id: 'q3_b1', chapter: 'ch3', type: 'blank',
+        question: '( ____ )이란 인공지능이 인간의 지능을 초월하는 시점을 말합니다.',
+        answer: '특이점',
+        aliases: ['싱귤래리티', 'Singularity'],
+        explanation: '특이점은 AI의 지능이 인류 전체 지능을 넘어서는 전환점을 의미합니다.'
+      },
+      {
+        id: 'q3_b2', chapter: 'ch3', type: 'blank',
+        question: '( ____ )는 인공지능이 현재 속도로 성장하면 인간의 통제를 넘어설 것이라고 우려하고 있습니다.',
+        answer: '반인공지능파',
+        aliases: ['반(反)인공지능파', '반 인공지능파'],
+        explanation: '반인공지능파는 AI의 통제 불가능성과 사회적 불평등 심화를 경계합니다.'
+      },
+      {
+        id: 'q3_b3', chapter: 'ch3', type: 'blank',
+        question: '( ____ )는 인공지능에 대한 우려 역시 신기술이 나타날 때 겪는 성장통의 일종으로 봐야 한다고 주장합니다.',
+        answer: '친인공지능파',
+        aliases: ['친(親)인공지능파', '친 인공지능파'],
+        explanation: '친인공지능파는 생산 효율성과 노동 해방 등 AI의 긍정적 파급력과 통제 가능성을 신뢰합니다.'
+      },
+      {
+        id: 'q3_b4', chapter: 'ch3', type: 'blank',
+        question: '마이크로소프트의 최고경영자인 사티아 나델라는 한국을 방문했을 당시, 컨퍼런스 기조연설에서 "인공지능 활용에 앞서 ( ____ )가 우선시돼야 한다"라고 발언했습니다.',
+        answer: '윤리',
+        aliases: ['AI 윤리'],
+        explanation: '사티아 나델라 CEO는 기술 발전과 함께 인간의 윤리적 기준이 선행되어야 함을 강조했습니다.'
+      },
+      {
+        id: 'q3_b5', chapter: 'ch3', type: 'blank',
+        question: '구글의 ( ____ )이 흑인 여성을 고릴라로 인식한 사례는 알고리즘의 불완전성이나 데이터의 부족, 잘못된 학습 등의 결과입니다.',
+        answer: '이미지 인식',
+        aliases: ['이미지인식', '구글 포토'],
+        explanation: '편향되거나 부족한 학습 데이터로 인해 이미지 인식 AI가 차별적 오분류를 일으킨 대표 사례입니다.'
+      },
+      {
+        id: 'q3_b6', chapter: 'ch3', type: 'blank',
+        question: '( ____ )는 윤리학 분야의 사고실험 중 하나로, 다섯 사람을 구하기 위해 한 사람을 죽이는 것이 도덕적으로 허용 가능한지에 대한 질문입니다.',
+        answer: '트롤리 딜레마',
+        aliases: ['트롤리딜레마'],
+        explanation: '트롤리 딜레마는 자율주행차 등 AI의 윤리적 의사결정 기준을 논의할 때 자주 인용됩니다.'
+      },
+      {
+        id: 'q3_b7', chapter: 'ch3', type: 'blank',
+        question: '( ____ )은 인공지능 개발의 목적, 윤리, 가치 등에 대해 개발자들이 지켜야 하는 23가지 준칙입니다.',
+        answer: '아실로마 인공지능 원칙',
+        aliases: ['아실로마 원칙', '아실로마 AI 원칙'],
+        explanation: '2017년 아실로마 컨퍼런스에서 제정된 23가지 AI 개발·윤리 준칙입니다.'
+      },
+      {
+        id: 'q3_m1', chapter: 'ch3', type: 'mcq',
+        question: '다음 중 특이점에 대한 설명이 아닌 것은?',
+        options: [
+          '사람이 기술의 발전을 따라잡을 수 없는 시점',
+          '로봇이 반드시 따라야 할 원칙이 등장하는 시점',
+          '인공지능이 자신보다 더 좋은 지능을 가진 또 다른 인공지능을 생산하는 시점',
+          '인공지능이 인간의 지능을 초월하는 시점',
+          '물리학이나 수학 등의 분야에서 주로 사용하는 용어'
+        ],
+        answerIndex: 1,
+        explanation: '② 로봇이 반드시 따라야 할 원칙은 아이작 아시모프의 "로봇 3원칙"에 대한 설명입니다.'
+      },
+      {
+        id: 'q3_m2', chapter: 'ch3', type: 'mcq',
+        question: '반인공지능파가 인공지능에 대해 우려하는 점으로 알맞은 것은? (PDF 복수 정답 중 대표 항목)',
+        options: [
+          '생산의 효율성 하락',
+          '사회적 불평등 가속화 (및 통제 불가능성)',
+          '늘어난 노동 시간',
+          '상품 품질 하락',
+          '기술 발전 정체'
+        ],
+        answerIndex: 1,
+        explanation: '반인공지능파는 ② 사회적 불평등 가속화와 ⑤ 통제 불가능성을 핵심 위험 요소로 우려합니다.'
+      },
+      {
+        id: 'q3_m3', chapter: 'ch3', type: 'mcq',
+        question: '인공지능이 이상반응을 보일 때 외부에서 강제로 종료시키는 것을 무엇이라고 하는가?',
+        options: [
+          '킬 스위치',
+          '특이점',
+          '테이',
+          '셧다운',
+          '스톱'
+        ],
+        answerIndex: 0,
+        explanation: '폭주하거나 오작동하는 AI 시스템을 외부에서 즉각 차단하는 비상 정지 장치를 "킬 스위치(Kill Switch)"라고 합니다.'
+      },
+      {
+        id: 'q3_m4', chapter: 'ch3', type: 'mcq',
+        question: '아실로마 인공지능 원칙 중 연구 관련 쟁점이 아닌 것은?',
+        options: [
+          '연구 문화',
+          '사법적 투명성',
+          '연구 목표',
+          '연구비 지원',
+          '경쟁 회피'
+        ],
+        answerIndex: 1,
+        explanation: '② 사법적 투명성은 연구 관련 쟁점이 아니라 "윤리와 가치" 부문 원칙에 포함됩니다.'
+      },
+      {
+        id: 'q3_m5', chapter: 'ch3', type: 'mcq',
+        question: '아실로마 인공지능 원칙 중 윤리와 가치 부분에 해당하지 않는 것은?',
+        options: [
+          '개인정보보호',
+          '이익의 공유',
+          '인간의 가치',
+          '과학정책 연계',
+          '자유와 프라이버시'
+        ],
+        answerIndex: 3,
+        explanation: '④ 과학정책 연계는 "연구 관련 쟁점" 부문에 해당하며, 나머지는 윤리와 가치 원칙입니다.'
+      },
+      {
+        id: 'q3_m6', chapter: 'ch3', type: 'mcq',
+        question: '로봇 3원칙 중 제1원칙으로 알맞은 것은?',
+        options: [
+          '로봇은 전쟁이 발생하면 무조건 참전해야 한다.',
+          '로봇은 인류에게 해를 가할 만한 명령을 받거나 행동을 하지 않음으로써 인류에게 해가 가해지는 것을 방치해서도 안 된다.',
+          '로봇은 인간에게 해를 입혀서는 안 되고, 위험에 처한 인간을 방치해서도 안 된다.',
+          '로봇은 로봇 자신을 지켜야 한다.',
+          '로봇은 인간의 명령에 복종해야 한다.'
+        ],
+        answerIndex: 2,
+        explanation: '제1원칙은 인간에게 해를 입히거나 위험을 방치하지 않는 것(③)입니다. ②는 제0원칙, ⑤는 제2원칙, ④는 제3원칙입니다.'
+      },
+      {
+        id: 'q3_m7', chapter: 'ch3', type: 'mcq',
+        question: '미국 연방거래위원회(FTC)에서 발표한 "인공지능과 알고리즘 이용에 대한 지침"의 내용에 해당하지 않는 것은?',
+        options: [
+          '투명성 제고',
+          '결과의 공정성 보장',
+          '데이터와 모델의 타당성 보장',
+          '책임 회피',
+          '의사결정에 대한 설명'
+        ],
+        answerIndex: 3,
+        explanation: 'FTC 지침은 기업의 책임 회피가 아니라 알고리즘 활용에 대한 명확한 책임을 요구합니다.'
+      },
+
+      // ================= Chapter 4 Quiz =================
+      {
+        id: 'q4_b1', chapter: 'ch4', type: 'blank',
+        question: '미국의 전기전자학회인 ( ____ )는 <윤리적 설계> 보고서에 인공지능이 가져올 변화에 대해 기술하였습니다.',
+        answer: 'IEEE',
+        aliases: ['국제전기전자공학회'],
+        explanation: 'IEEE는 미래 AI 시스템이 농업·산업혁명에 맞먹는 파급력을 가질 것이라고 분석했습니다.'
+      },
+      {
+        id: 'q4_b2', chapter: 'ch4', type: 'blank',
+        question: '대표적인 의료 접목 인공지능은 IBM에서 개발한 ( ____ )입니다.',
+        answer: '왓슨',
+        aliases: ['Watson', 'IBM 왓슨'],
+        explanation: 'IBM 왓슨(Watson)은 암 진단 및 치료법 추천에 활용된 대표적 의료 AI입니다.'
+      },
+      {
+        id: 'q4_b3', chapter: 'ch4', type: 'blank',
+        question: '( ____ )란 인공지능 시스템이 내놓은 판단이나 결정의 과정 또는 방법에 대해 적절한 설명을 할 수 없는 상태를 말합니다.',
+        answer: '블랙박스',
+        aliases: ['Black Box', '블랙박스 현상'],
+        explanation: '딥러닝의 복잡한 내부 연산으로 인해 결과 도출 근거를 알기 어려운 상태를 블랙박스라 부릅니다.'
+      },
+      {
+        id: 'q4_b4', chapter: 'ch4', type: 'blank',
+        question: '( ____ )은 사용자가 인공지능 시스템의 동작과 최종 결과를 이해하고 올바르게 해석하도록 결과물이 생성되는 과정을 설명해 주는 기술입니다.',
+        answer: '설명가능 인공지능',
+        aliases: ['XAI', '설명가능 AI', '설명가능인공지능'],
+        explanation: '설명가능 인공지능(XAI)은 블랙박스 문제를 해결해 AI 판단 근거를 투명하게 제시합니다.'
+      },
+      {
+        id: 'q4_b5', chapter: 'ch4', type: 'blank',
+        question: '( ____ ) 이용하기는 데이터를 분류하거나 원하는 어떤 결괏값을 예측하는 분석 방법입니다.',
+        answer: '의사결정트리',
+        aliases: ['의사결정나무', 'Decision Tree'],
+        explanation: '의사결정트리는 분기 규칙이 트리 구조로 시각화되어 XAI 구현 기법으로 널리 쓰입니다.'
+      },
+      {
+        id: 'q4_m1', chapter: 'ch4', type: 'mcq',
+        question: '다음 중 IBM의 왓슨(Watson)에 대한 설명이 아닌 것은?',
+        options: [
+          '85% 일치율로 직장암 판단을 수행했다.',
+          '인종별로 차이가 없이 정확하게 진단했다.',
+          '대표적인 의료 접목 인공지능이다.',
+          '유방암의 경우 비전이성은 80% 일치했지만, 전이성은 45% 일치하는 데 그쳤다.',
+          '암 치료 프로젝트와 신약개발을 위한 인공지능 플랫폼을 중단하거나 축소한 상태이다.'
+        ],
+        answerIndex: 1,
+        explanation: '미국 환자 데이터 위주로 학습된 한계 때문에 인종·국가별 환자 특성에 따라 진단 정확도에 편차가 발생했습니다.'
+      },
+      {
+        id: 'q4_m2', chapter: 'ch4', type: 'mcq',
+        question: '다음 중 인공지능에서의 블랙박스에 대한 설명으로 옳은 것은?',
+        options: [
+          '인공지능을 블랙박스에 넣어 학습시키는 것',
+          '인공지능의 판단에 대한 원인이나 이유를 설명할 수 없는 현상',
+          '인간에게 위협을 가하는 상태',
+          '인간과 인공지능이 협업을 하는 현상',
+          '인공지능이 인간을 보호하는 것'
+        ],
+        answerIndex: 1,
+        explanation: '블랙박스는 AI가 특정 판단을 내린 원인이나 추론 과정을 인간이 해석·설명할 수 없는 상태를 의미합니다.'
+      },
+      {
+        id: 'q4_m3', chapter: 'ch4', type: 'mcq',
+        question: '인공지능 블랙박스가 발생하는 이유는 무엇인가?',
+        options: [
+          '원활한 입력과 출력',
+          '인공지능의 높은 성능',
+          '인간과의 협업',
+          '시스템 불능 상태',
+          '불확실한 데이터 학습 과정'
+        ],
+        answerIndex: 4,
+        explanation: '방대한 데이터의 불완전성과 불확실한 학습 과정 속에서 스스로 복잡한 가중치를 형성하기 때문에 발생합니다.'
+      },
+      {
+        id: 'q4_m4', chapter: 'ch4', type: 'mcq',
+        question: '유럽연합의 GDPR 중 인공지능에 의한 잘못된 판단을 위한 보호조치로 명문화된 사항은 무엇인가?',
+        options: [
+          '정보를 제공받을 권리',
+          '개인정보 이용권',
+          '정보주체의 열람권',
+          '처리 제한권',
+          '자동화된 결정 및 프로파일링 권리'
+        ],
+        answerIndex: 4,
+        explanation: 'EU GDPR 제22조는 오직 자동화된 의사결정(프로파일링 포함)에만 의존한 결정을 거부하고 설명을 요구할 권리를 보장합니다.'
+      },
+      {
+        id: 'q4_m5', chapter: 'ch4', type: 'mcq',
+        question: '인공지능의 행위와 판단을 사람이 이해하는 형태로 설명할 수 있는 인공지능을 무엇이라고 하는가?',
+        options: [
+          '강인공지능',
+          '의료 인공지능',
+          '설명가능 인공지능',
+          '초인공지능',
+          '약인공지능'
+        ],
+        answerIndex: 2,
+        explanation: '판단 과정과 근거를 사람이 이해할 수 있게 설명하는 기술은 "설명가능 인공지능(XAI)"입니다.'
+      },
+      {
+        id: 'q4_m6', chapter: 'ch4', type: 'mcq',
+        question: '다음 중 설명가능 인공지능(XAI)의 구현 기술이 아닌 것은?',
+        options: [
+          '의사결정트리 이용하기',
+          '신경망 노드에 설명 붙이기',
+          '모델 유추하기',
+          '모델을 화이트박스로 구현하기',
+          '블랙박스 활용하기'
+        ],
+        answerIndex: 4,
+        explanation: '블랙박스는 XAI가 극복해야 할 대상이지 구현 기술이 아닙니다.'
+      },
+      {
+        id: 'q4_m7', chapter: 'ch4', type: 'mcq',
+        question: '다음 중 설명가능 인공지능(XAI)의 역량평가 요소가 아닌 것은?',
+        options: [
+          '개발자 만족도',
+          '업무수행 향상도',
+          '신뢰성 평가',
+          '오류 수정 수준',
+          '설명모델 수준'
+        ],
+        answerIndex: 0,
+        explanation: '역량평가 요소는 개발자가 아닌 "사용자 만족", 설명모델 수준, 업무수행 향상도, 신뢰성 평가, 오류 수정 수준입니다.'
+      },
+
+      // ================= Chapter 5 Quiz =================
+      {
+        id: 'q5_b1', chapter: 'ch5', type: 'blank',
+        question: '( ____ )은 복잡한 인간의 뇌 신경망을 모방한 인공신경망을 사용하고 있으며, 인간의 개입 없이 스스로 프로그램을 만드는 가장 진화된 인공지능 기술입니다.',
+        answer: '딥러닝',
+        aliases: ['심층학습'],
+        explanation: '딥러닝은 다층 인공신경망을 통해 특징 추출부터 학습까지 스스로 수행합니다.'
+      },
+      {
+        id: 'q5_b2', chapter: 'ch5', type: 'blank',
+        question: '( ____ )는 현대 사회의 부정적 측면이 극대화되어 나타나는 어두운 미래상을 의미합니다.',
+        answer: '디스토피아',
+        aliases: ['Dystopia'],
+        explanation: '유토피아의 반대말로, 기술 통제 실패 등이 초래하는 암울한 미래상을 뜻합니다.'
+      },
+      {
+        id: 'q5_b3', chapter: 'ch5', type: 'blank',
+        question: '어빙 존 굿은 ( ____ )에 대해 사람의 모든 지적 능력을 훨씬 초월하는 기계로 정의하였습니다.',
+        answer: '초지능 기계',
+        aliases: ['초지능기계'],
+        explanation: '통계학자 어빙 존 굿은 인류의 모든 지적 능력을 초월하는 기계를 "초지능 기계"로 정의했습니다.'
+      },
+      {
+        id: 'q5_b4', chapter: 'ch5', type: 'blank',
+        question: '유럽의회는 인공지능 로봇의 법적 지위를 ( ____ )으로 인정했습니다.',
+        answer: '전자인간',
+        aliases: ['전자 인간'],
+        explanation: '유럽의회는 고도화된 자율 로봇에 대해 법적 권리·의무 논의 대상으로 "전자인간" 지위를 부여했습니다.'
+      },
+      {
+        id: 'q5_b5', chapter: 'ch5', type: 'blank',
+        question: '국내에서는 ( ____ )인 개인정보 보호법, 정보통신망법, 신용정보법 개정안이 국회 본회의를 통과하면서 프라이버시 침해 문제가 쟁점화되고 있습니다.',
+        answer: '데이터3법',
+        aliases: ['데이터 3법'],
+        explanation: '데이터3법은 개인정보 보호법, 정보통신망법, 신용정보법 개정안을 일컫습니다.'
+      },
+      {
+        id: 'q5_b6', chapter: 'ch5', type: 'blank',
+        question: '( ____ )은 인공지능의 취약점을 이용하는 것으로, 인공지능이 잘못된 판단을 하도록 유도하는 공격입니다.',
+        answer: '회피 공격',
+        aliases: ['회피공격', '데이터 변조 공격'],
+        explanation: '입력 데이터에 미세한 변조를 가해 AI 모델이 오분류하도록 속이는 공격이 회피 공격입니다.'
+      },
+      {
+        id: 'q5_b7', chapter: 'ch5', type: 'blank',
+        question: '( ____ )은 악의적인 데이터를 이용해 인공지능 시스템이 오작동을 일으키도록 하는 공격입니다.',
+        answer: '중독 공격',
+        aliases: ['중독공격', '악의적 데이터 주입 공격'],
+        explanation: '학습 단계에 오염된 데이터를 주입해 모델 성능을 망가뜨리는 공격이 중독 공격입니다.'
+      },
+      {
+        id: 'q5_b8', chapter: 'ch5', type: 'blank',
+        question: '인공지능에게서 수많은 질의를 한 후 산출된 결과를 분석해 사용되었던 데이터를 추출하는 공격을 ( ____ )이라고 합니다.',
+        answer: '전도 공격',
+        aliases: ['전도공격', '데이터 추출 공격'],
+        explanation: '반복적인 API 질의 응답을 역분석해 학습 데이터를 복원·탈취하는 공격이 전도 공격(데이터 추출 공격)입니다.'
+      },
+      {
+        id: 'q5_b9', chapter: 'ch5', type: 'blank',
+        question: '과거에는 의도적으로 악성코드를 탐지하기 위한 시스템인 ( ____ )이라는 일종의 덫을 놓았습니다.',
+        answer: '허니팟',
+        aliases: ['Honeypot'],
+        explanation: '허니팟은 해커나 악성코드를 유인해 공격 기법을 분석하고 탐지하기 위한 함정 시스템입니다.'
+      },
+      {
+        id: 'q5_m1', chapter: 'ch5', type: 'mcq',
+        question: '인공신경망을 사용하며 인간의 개입 없이 스스로 프로그램을 만드는 가장 진화된 인공지능 기술은 무엇인가?',
+        options: [
+          '스카이넷',
+          '튜링 테스트',
+          '뉴런',
+          '쿼리',
+          '딥러닝'
+        ],
+        answerIndex: 4,
+        explanation: '다층 신경망을 통해 스스로 특징을 학습하는 "딥러닝"에 대한 설명입니다.'
+      },
+      {
+        id: 'q5_m2', chapter: 'ch5', type: 'mcq',
+        question: '다음 중 인공지능으로 인해 프라이버시가 침해된 사례로 알맞은 것은?',
+        options: [
+          '인공지능이 자율주행차로 운전을 했다.',
+          '위험한 산업현장에서 인공지능이 고되고 힘든 노동을 하였다.',
+          '인공지능이 CCTV로부터 수집된 데이터로 특정 개인의 위치와 상태를 감시했다.',
+          '인공지능이 법원에서 피고인을 변호했다.',
+          '인공지능이 병원에서 수술을 집도하였다.'
+        ],
+        answerIndex: 2,
+        explanation: 'CCTV 안면인식 및 동선 추적을 통한 무단 감시는 대표적인 개인정보·프라이버시 침해 사례입니다.'
+      },
+      {
+        id: 'q5_m3', chapter: 'ch5', type: 'mcq',
+        question: '1960년대에 어빙 존 굿이 고안한 것으로, 사람의 모든 지적 능력을 훨씬 초월하는 기계는 무엇인가?',
+        options: [
+          '머신러닝',
+          '스카이넷',
+          '튜링머신',
+          'HAL 9000',
+          '초지능 기계'
+        ],
+        answerIndex: 4,
+        explanation: '어빙 존 굿이 1965년 논문에서 제시한 개념은 "초지능 기계(Ultraintelligent Machine)"입니다.'
+      },
+      {
+        id: 'q5_m4', chapter: 'ch5', type: 'mcq',
+        question: '다음 중 데이터 추출 공격(전도 공격)에 대한 대응방안으로 알맞은 것은?',
+        options: [
+          '사전학습',
+          '데이터 입력 중단',
+          '학습 데이터로 훈련',
+          '변조 패턴 유형화',
+          '질의 횟수 조정'
+        ],
+        answerIndex: 4,
+        explanation: '수많은 반복 질의를 통해 데이터를 역추출하므로 "질의 횟수 조정(제한)"으로 대응합니다.'
+      },
+      {
+        id: 'q5_m5', chapter: 'ch5', type: 'mcq',
+        question: '인공지능을 활용한 보안기술에 해당하지 않는 것은?',
+        options: [
+          '바이러스 백신 (전통적 시그니처 기반)',
+          '보안관제',
+          '악성코드 탐지',
+          '방화벽 강화 (단순 규칙 기반)',
+          '네트워크 침입탐지 시스템'
+        ],
+        answerIndex: 0,
+        explanation: '교재 요약에서는 ② 보안관제, ③ 악성코드 탐지, ⑤ 네트워크 침입탐지 시스템을 대표적 AI 활용 보안기술로 다룹니다.'
+      },
+      {
+        id: 'q5_m6', chapter: 'ch5', type: 'mcq',
+        question: '다음 중 컴퓨터나 모바일 기기 등이 악성코드에 감염되는 것을 방지하기 위한 보안 프로그램은 무엇인가?',
+        options: [
+          '안티바이러스',
+          '안티멀웨어',
+          '멀웨어',
+          '트로이목마',
+          '백도어'
+        ],
+        answerIndex: 0,
+        explanation: '바이러스 및 악성코드 감염을 예방·치료하는 대표 보안 프로그램은 "안티바이러스"입니다.'
+      },
+      {
+        id: 'q5_m7', chapter: 'ch5', type: 'mcq',
+        question: '다음 중 국내 데이터3법에 해당하지 않는 법은?',
+        options: [
+          '정보통신망법',
+          '신용정보법',
+          '개인정보 보호법',
+          '청탁금지법',
+          '확률형 아이템 금지법'
+        ],
+        answerIndex: 3,
+        explanation: '데이터3법은 개인정보 보호법, 정보통신망법, 신용정보법 3가지 법률입니다.'
+      },
+
+      // ================= Chapter 6 Quiz =================
+      {
+        id: 'q6_b1', chapter: 'ch6', type: 'blank',
+        question: '( ____ )는 그래픽 처리 장치로, 이름 그대로 컴퓨터의 그래픽 요소를 처리하기 위해 만들어진 기술입니다.',
+        answer: 'GPU',
+        aliases: ['Graphics Processing Unit'],
+        explanation: 'GPU는 병렬 연산에 특화된 수천 개의 코어를 보유한 그래픽 처리 장치입니다.'
+      },
+      {
+        id: 'q6_b2', chapter: 'ch6', type: 'blank',
+        question: 'GPU를 범용적인 컴퓨터에서도 사용하기 위한 ( ____ ) 기술이 도입되면서 딥러닝에서 빠른 연산을 할 수 있게 되었습니다.',
+        answer: 'GPGPU',
+        aliases: ['범용 GPU'],
+        explanation: 'GPGPU(General-Purpose computing on GPU) 덕분에 GPU를 딥러닝 행렬 연산에 활용할 수 있게 되었습니다.'
+      },
+      {
+        id: 'q6_b3', chapter: 'ch6', type: 'blank',
+        question: 'GPU는 특화된 연산을 빠르게 처리하기 위해 다수의 ( ____ )로 구성되어 있습니다.',
+        answer: '연산처리장치',
+        aliases: ['ALU', '연산처리장치(ALU)'],
+        explanation: 'GPU는 제어장치 비중을 줄이고 다수의 연산처리장치(ALU)를 집적해 병렬 계산 속도를 높였습니다.'
+      },
+      {
+        id: 'q6_b4', chapter: 'ch6', type: 'blank',
+        question: '( ____ )는 LTE보다 수십 배 빠른 속도와 안정성을 바탕으로 4차 산업혁명의 핵심기술을 현실화시킬 통신 기술입니다.',
+        answer: '5G',
+        aliases: ['5세대 이동통신'],
+        explanation: '5G는 초고속·초연결·초저지연 특성으로 자율주행과 AI 서비스의 혈관 역할을 합니다.'
+      },
+      {
+        id: 'q6_b5', chapter: 'ch6', type: 'blank',
+        question: '( ____ )은 현실세계의 기계, 장비, 사물 등을 컴퓨터 속 가상세계에 구현한 것을 말합니다.',
+        answer: '디지털 트윈',
+        aliases: ['디지털트윈', 'Digital Twin'],
+        explanation: '디지털 트윈은 현실 사물을 가상공간에 쌍둥이처럼 복제해 시뮬레이션과 예측에 활용하는 기술입니다.'
+      },
+      {
+        id: 'q6_b6', chapter: 'ch6', type: 'blank',
+        question: '( ____ )이란 인터넷 기반의 컴퓨팅으로, 인터넷 어딘가에 존재하는 컴퓨팅 자원을 필요할 때마다 불러와 사용하는 서비스입니다.',
+        answer: '클라우드',
+        aliases: ['클라우드 컴퓨팅', 'Cloud Computing'],
+        explanation: '클라우드 컴퓨팅은 서버 구축 없이 필요한 만큼 컴퓨팅 자원을 빌려 쓰는 인프라 환경입니다.'
+      },
+      {
+        id: 'q6_b7', chapter: 'ch6', type: 'blank',
+        question: '( ____ )는 클라우드 환경에서 인공지능 프레임워크 및 알고리즘을 빠르고 안정적이며 비교적 저렴하게 사용할 수 있도록 제공하는 서비스입니다.',
+        answer: 'AIaaS',
+        aliases: ['Alaas', 'AI as a Service'],
+        explanation: 'AIaaS(AI as a Service)는 클라우드 사업자가 API 형태로 제공하는 인공지능 서비스입니다.'
+      },
+      {
+        id: 'q6_b8', chapter: 'ch6', type: 'blank',
+        question: '자율형 IoT는 진화를 거듭하면서 인공지능(AI)과 사물인터넷(IoT)이 결합된 기술인 ( ____ )로 발전했습니다.',
+        answer: 'AIoT',
+        aliases: ['AloT', 'AI of Things', '지능형 사물인터넷'],
+        explanation: 'AIoT는 IoT 기기가 수집한 데이터를 AI가 분석해 기기 스스로 판단·조치하는 지능형 사물인터넷입니다.'
+      },
+      {
+        id: 'q6_m1', chapter: 'ch6', type: 'mcq',
+        question: '다음 중 일반적인 인공지능 서비스 개발 과정으로 알맞은 것을 고르시오.',
+        options: [
+          '데이터 수집 → 데이터 저장/처리 → 프로그램 제작 → 서비스 배포',
+          '데이터 수집 → 프로그램 제작 → 서비스 배포 → 데이터 저장/처리',
+          '데이터 수집 → 서비스 배포 → 데이터 저장/처리 → 프로그램 제작',
+          '프로그램 제작 → 데이터 수집 → 데이터 저장/처리 → 서비스 배포',
+          '프로그램 제작 → 서비스 배포 → 데이터 수집 → 데이터 저장/처리'
+        ],
+        answerIndex: 0,
+        explanation: '데이터 수집 → 데이터 저장/처리 → 프로그램(모델) 제작 → 서비스 배포 순으로 진행됩니다.'
+      },
+      {
+        id: 'q6_m2', chapter: 'ch6', type: 'mcq',
+        question: '다음 중 인공지능 실현을 위해 필요한 핵심 인프라 기술 요소가 아닌 것은?',
+        options: [
+          'GPU',
+          '클라우드',
+          'IoT',
+          '홀로그램',
+          '5G'
+        ],
+        answerIndex: 3,
+        explanation: 'AI 인프라 핵심 4요소는 GPU, 5G, 클라우드, IoT이며 ④ 홀로그램은 해당하지 않습니다.'
+      },
+      {
+        id: 'q6_m3', chapter: 'ch6', type: 'mcq',
+        question: '다음 중 GPU에 대한 설명이 아닌 것은?',
+        options: [
+          '범용적인 컴퓨터에서도 사용하기 위한 GPGPU 기술이 개발되었다.',
+          '중앙처리장치라고 부른다.',
+          '인공지능의 학습 속도를 가속시키면서 인공지능이 더욱 발전할 수 있었다.',
+          '복잡한 연산을 처리하는 데 유용하다.',
+          '컴퓨터의 그래픽 요소를 처리하기 위해 만들어진 기술이다.'
+        ],
+        answerIndex: 1,
+        explanation: '② 중앙처리장치는 CPU이며, GPU는 그래픽 처리 장치(Graphics Processing Unit)입니다.'
+      },
+      {
+        id: 'q6_m4', chapter: 'ch6', type: 'mcq',
+        question: '다음 중 클라우드의 장점이 아닌 것은?',
+        options: [
+          '유연한 인프라 관리',
+          '강력한 보안',
+          '손쉬운 글로벌 서비스',
+          '신속한 인프라 도입',
+          '저렴한 이용 비용'
+        ],
+        answerIndex: 4,
+        explanation: '장기 대규모 사용 시 발생하는 "비싼 이용 비용"과 데이터 보관 불안은 클라우드의 단점에 해당합니다.'
+      },
+      {
+        id: 'q6_m5', chapter: 'ch6', type: 'mcq',
+        question: '다음 중 5G에 대한 설명이 아닌 것은?',
+        options: [
+          '최대 속도는 20Gbps이다.',
+          '단위 면적(km²)당 접속 가능 기기 수가 100만 대 이상이다.',
+          '1ms 지연시간을 갖는다.',
+          '고속 이동성 속도는 최대 500km/h이다.',
+          '주요 서비스는 음성과 문자이다.'
+        ],
+        answerIndex: 4,
+        explanation: '⑤ 음성과 문자는 초기 1G~2G 이동통신의 주요 서비스이며, 5G는 자율주행·VR·AR 등 초고속 융합 서비스를 지원합니다.'
+      },
+      {
+        id: 'q6_m6', chapter: 'ch6', type: 'mcq',
+        question: '5G의 3대 특성으로 알맞게 묶인 것은?',
+        options: [
+          '초저지연, 초고속, 초연결',
+          '초한계, 초지능, 초연결',
+          '초고속, 초저전력, 초소형',
+          '초지능, 초저지연, 초융합',
+          '초연결, 초보안, 초한계'
+        ],
+        answerIndex: 0,
+        explanation: '5G의 3대 핵심 특성은 초고속성, 초연결성, 초저지연성입니다.'
+      },
+      {
+        id: 'q6_m7', chapter: 'ch6', type: 'mcq',
+        question: '다음 중 클라우드 서비스 유형에 해당하지 않는 것은?',
+        options: [
+          'PaaS',
+          'IaaS',
+          'AIaaS',
+          'API',
+          'SaaS'
+        ],
+        answerIndex: 3,
+        explanation: 'IaaS, PaaS, SaaS, AIaaS는 클라우드 서비스 모델이며, ④ API는 기능을 호출하기 위한 프로그래밍 인터페이스입니다.'
+      },
+      {
+        id: 'q6_m8', chapter: 'ch6', type: 'mcq',
+        question: '인공지능(AI)과 사물인터넷(IoT)이 결합된 기술을 무엇이라고 하는가?',
+        options: [
+          'GPS',
+          'CPU',
+          'GPU',
+          'AIoT',
+          '5G'
+        ],
+        answerIndex: 3,
+        explanation: 'AI와 IoT가 결합되어 기기 스스로 인지·조치하는 기술은 "AIoT"입니다.'
+      },
+
+      // ================= Chapter 7 Quiz =================
+      {
+        id: 'q7_b1', chapter: 'ch7', type: 'blank',
+        question: '( ____ )란 디지털 환경에서 생성되는 데이터로, 과거 아날로그 환경에 비해 규모가 방대하고 생성 주기도 짧으며 수치·문자·영상 데이터를 포함하는 대규모 데이터입니다.',
+        answer: '빅데이터',
+        aliases: ['Big Data'],
+        explanation: '디지털 환경에서 실시간으로 쏟아지는 비정형 포함 대규모 데이터를 빅데이터라 합니다.'
+      },
+      {
+        id: 'q7_b2', chapter: 'ch7', type: 'blank',
+        question: '3V 관점에서 빅데이터의 핵심 특징 3가지는 ( ____ ), 속도, 다양성입니다.',
+        answer: '크기',
+        aliases: ['규모', 'Volume'],
+        explanation: '빅데이터 3V는 크기(Volume), 속도(Velocity), 다양성(Variety)입니다.'
+      },
+      {
+        id: 'q7_b3', chapter: 'ch7', type: 'blank',
+        question: '( ____ )는 규칙에 맞게 저장된 데이터로, 가장 쉽게 접할 수 있는 것이 테이블 형식의 스프레드시트입니다.',
+        answer: '정형 데이터',
+        aliases: ['정형데이터'],
+        explanation: '고정된 필드(열과 행)에 맞춰 저장되는 엑셀·RDB 데이터가 정형 데이터입니다.'
+      },
+      {
+        id: 'q7_b4', chapter: 'ch7', type: 'blank',
+        question: '( ____ )는 정형 데이터와 반대되는 개념으로, 정해진 규칙이 없어서 값의 의미를 쉽게 파악하기 힘든 경우가 많습니다.',
+        answer: '비정형 데이터',
+        aliases: ['비정형데이터'],
+        explanation: '영상, 음성, SNS 텍스트, 이미지 등 고정 구조가 없는 데이터가 비정형 데이터입니다.'
+      },
+      {
+        id: 'q7_b5', chapter: 'ch7', type: 'blank',
+        question: '( ____ )는 빅데이터, 머신러닝 등 IT기술과 금융이론이 결합되어 컴퓨터가 사람을 대신해 자산을 관리하는 기술입니다.',
+        answer: '로보어드바이저',
+        aliases: ['Robo-Advisor'],
+        explanation: '로봇(Robot)과 투자자문가(Advisor)의 합성어로, 알고리즘 기반 자동 자산관리 서비스입니다.'
+      },
+      {
+        id: 'q7_b6', chapter: 'ch7', type: 'blank',
+        question: '( ____ )는 금융에 IT기술(빅데이터, 인공지능, 블록체인 등)을 접목하여 복잡했던 금융 업무를 편리하게 서비스하는 것을 말합니다.',
+        answer: '핀테크',
+        aliases: ['FinTech'],
+        explanation: '핀테크(FinTech)는 금융(Finance)과 기술(Technology)의 융합 산업입니다.'
+      },
+      {
+        id: 'q7_m1', chapter: 'ch7', type: 'mcq',
+        question: '다음 중 빅데이터에 대한 설명이 아닌 것은?',
+        options: [
+          '데이터의 형태는 대부분 정형 데이터이다.',
+          '아날로그 환경에서 생산되던 데이터에 비해 규모가 방대하고 생성 주기도 짧다.',
+          '수치, 문자, 영상 데이터를 포함하는 대규모의 데이터이다.',
+          '사람이 생성한 데이터뿐만 아니라 사물이 생성한 데이터도 포함한다.',
+          '디지털 환경에서 생성되는 데이터이다.'
+        ],
+        answerIndex: 0,
+        explanation: '빅데이터의 대부분은 텍스트·영상·로그 같은 "비정형 및 반정형 데이터"가 차지합니다.'
+      },
+      {
+        id: 'q7_m2', chapter: 'ch7', type: 'mcq',
+        question: '다음 중 빅데이터의 특징 3V가 알맞게 짝지어진 것은?',
+        options: [
+          '타당성, 휘발성, 가변성',
+          '크기, 속도, 다양성',
+          '속도, 신뢰성, 가치',
+          '규모, 가치, 휘발성',
+          '다양성, 신뢰성, 타당성'
+        ],
+        answerIndex: 1,
+        explanation: '기본 3V는 크기(Volume), 속도(Velocity), 다양성(Variety)입니다.'
+      },
+      {
+        id: 'q7_m3', chapter: 'ch7', type: 'mcq',
+        question: '다음 중 반정형 데이터의 예가 아닌 것은?',
+        options: [
+          '로그',
+          'XML',
+          'JSON',
+          'CSV',
+          'NoSQL'
+        ],
+        answerIndex: 3,
+        explanation: 'CSV는 쉼표로 구분된 행·열 구조를 가진 대표적인 "정형 데이터" 포맷입니다.'
+      },
+      {
+        id: 'q7_m4', chapter: 'ch7', type: 'mcq',
+        question: '빅데이터와 인공지능의 융합으로 인한 변화로 알맞지 않은 것은?',
+        options: [
+          '사물인터넷으로 연결',
+          '정형 데이터의 중요성 강화',
+          '스마트 머신 등장',
+          '초연결 산업 생태계로의 전환',
+          '사이버 시스템과 융합'
+        ],
+        answerIndex: 1,
+        explanation: 'AI와 빅데이터 융합으로 인해 기존에 다루기 어려웠던 "비정형 데이터"의 분석과 활용 가치가 급부상했습니다.'
+      },
+      {
+        id: 'q7_m5', chapter: 'ch7', type: 'mcq',
+        question: '다음 중 빅데이터와 인공지능이 융합된 사례가 아닌 것은?',
+        options: [
+          '로보어드바이저',
+          'IBM 왓슨',
+          'e-Book',
+          '삼성전자 무풍 에어컨',
+          '아마존고'
+        ],
+        answerIndex: 2,
+        explanation: '③ e-Book(전자책)은 디지털 출판 매체 자체이며, 나머지는 빅데이터·AI 융합 지능형 서비스입니다.'
+      },
+      {
+        id: 'q7_m6', chapter: 'ch7', type: 'mcq',
+        question: '다음 중 빅데이터의 포지티브 규제에 대한 설명이 아닌 것은?',
+        options: [
+          '원칙적으로 금지하면서 예외는 허용하는 방식이다.',
+          '포지티브 방식이 네거티브 방식보다 신산업에 유리한 방식이다.',
+          '현재 우리나라 규제 체계는 포지티브 방식을 주로 따르고 있다.',
+          '산업 구조가 복잡해지면서 포지티브 규제가 발전의 걸림돌이 되고 있다.',
+          '사회·경제 규모가 작고 단일 기술과 단일 산업이 주종을 이루는 시대에는 유효한 규제이다.'
+        ],
+        answerIndex: 1,
+        explanation: '신기술·빅데이터 산업에서는 원칙적으로 허용하는 "네거티브 규제"가 혁신에 더 유리합니다.'
+      },
+      {
+        id: 'q7_m7', chapter: 'ch7', type: 'mcq',
+        question: '다음 중 가명정보에 대한 설명으로 알맞은 것은?',
+        options: [
+          '개인정보의 일부분을 삭제하거나 대체하여 특정 개인을 식별할 수 없도록 만든 정보',
+          '다른 정보와 쉽게 결합하여 개인을 식별할 수 있는 정보',
+          '성명, 주민등록번호, 영상 등을 통하여 개인을 알아볼 수 있는 정보',
+          '살아 있는 개인에 관한 정보',
+          '식별되었거나 또는 식별 가능한 자연인(정보주체)과 관련된 모든 정보'
+        ],
+        answerIndex: 0,
+        explanation: '①번이 가명정보의 법적 정의이며, ②~⑤번은 개인정보에 대한 설명입니다.'
+      },
+      {
+        id: 'q7_m8', chapter: 'ch7', type: 'mcq',
+        question: '정보 주체의 동의 없이 개인정보를 추가적으로 이용 및 제공할 때 갖추어야 할 요건이 아닌 것은?',
+        options: [
+          '추가 이용에 대한 영향도 예측이 가능할 것',
+          '가명처리를 의무화할 것 (가능한 경우 가명처리)',
+          '가족의 생계와 관련 있을 것',
+          '제3자의 이익을 침해하지 않을 것',
+          '당초 목적과 상당한 관련성이 있을 것'
+        ],
+        answerIndex: 2,
+        explanation: '③ 가족의 생계 관련성은 개인정보보호법상 추가 이용·제공 요건과 전혀 무관합니다.'
+      },
+      {
+        id: 'q7_m9', chapter: 'ch7', type: 'mcq',
+        question: '정부의 업무수행이나 특별한 목적에 따라 생성 및 수집되는 데이터로, 정부의 빅데이터라고도 부르며 최근에 개방의 필요성이 늘고 있는 것은 무엇인가?',
+        options: [
+          '문자열 데이터',
+          '수치형 데이터',
+          '공공데이터',
+          '비정형 데이터',
+          '정형 데이터'
+        ],
+        answerIndex: 2,
+        explanation: '국가·공공기관이 보유하고 민간 활용을 위해 개방하는 데이터는 "공공데이터"입니다.'
+      },
+
+      // ================= Chapter 8 Quiz =================
+      {
+        id: 'q8_b1', chapter: 'ch8', type: 'blank',
+        question: '( ____ )은 컴퓨터를 인간처럼 학습하게 함으로써 인간의 도움 없이도 컴퓨터 스스로가 새로운 규칙을 발견할 수 있도록 하는 기술입니다.',
+        answer: '머신러닝',
+        aliases: ['기계학습'],
+        explanation: '데이터로부터 스스로 패턴과 규칙을 학습하는 기술이 머신러닝입니다.'
+      },
+      {
+        id: 'q8_b2', chapter: 'ch8', type: 'blank',
+        question: '( ____ )은 여러 개의 은닉층을 가진 인공신경망을 사용하여 머신러닝 학습을 수행하는 기술입니다.',
+        answer: '딥러닝',
+        aliases: ['심층학습'],
+        explanation: '다층 은닉층 구조를 활용하는 머신러닝 하위 분야가 딥러닝입니다.'
+      },
+      {
+        id: 'q8_b3', chapter: 'ch8', type: 'blank',
+        question: '( ____ )은 문제와 답을 함께 학습해 미지의 문제에 대한 올바른 답을 예측하는 머신러닝의 한 방법입니다.',
+        answer: '지도학습',
+        aliases: ['Supervised Learning'],
+        explanation: '정답 레이블이 달린 훈련 데이터를 사용하는 방식이 지도학습입니다.'
+      },
+      {
+        id: 'q8_b4', chapter: 'ch8', type: 'blank',
+        question: '( ____ )은 지도해 줄 조력자의 도움 없이 컴퓨터 스스로 학습하는 형태로, 입력값만 있는 훈련 데이터를 이용하여 규칙성을 찾는 학습 방법입니다.',
+        answer: '비지도학습',
+        aliases: ['Unsupervised Learning'],
+        explanation: '정답 레이블 없이 데이터 자체의 군집·구조·규칙을 발견하는 방식이 비지도학습입니다.'
+      },
+      {
+        id: 'q8_b5', chapter: 'ch8', type: 'blank',
+        question: '( ____ )은 자신이 한 행동에 대해 보상을 받으며 학습하는 것으로, 컴퓨터가 주어진 상태에 대해 최적의 행동을 선택하는 학습 방법입니다.',
+        answer: '강화학습',
+        aliases: ['Reinforcement Learning'],
+        explanation: '시행착오와 보상(Reward)을 통해 누적 보상을 극대화하는 정책을 배우는 방식이 강화학습입니다.'
+      },
+      {
+        id: 'q8_b6', chapter: 'ch8', type: 'blank',
+        question: '( ____ )은 새로운 데이터가 주어졌을 때 기존 데이터 가운데 가장 가까운 k개의 이웃 정보로 새로운 데이터를 예측하는 알고리즘입니다.',
+        answer: 'KNN',
+        aliases: ['K-최근접 이웃', 'K-Nearest Neighbors'],
+        explanation: 'KNN(K-Nearest Neighbors)은 거리상 가장 가까운 K개 이웃의 다수결로 분류를 예측합니다.'
+      },
+      {
+        id: 'q8_b7', chapter: 'ch8', type: 'blank',
+        question: '( ____ )는 어떤 데이터들이 주어졌을 때 그 데이터들을 유사한 정도에 따라 군집(클러스터)으로 분류하는 것을 의미합니다.',
+        answer: '군집화',
+        aliases: ['클러스터링', 'Clustering'],
+        explanation: '비지도학습의 대표 기법으로, 유사한 특성을 가진 데이터끼리 묶는 과정이 군집화입니다.'
+      },
+      {
+        id: 'q8_m1', chapter: 'ch8', type: 'mcq',
+        question: '다음 중 머신러닝에 대한 설명이 아닌 것은?',
+        options: [
+          '특정 영역에서 유용한 도구로 사용하기 위해 설계되었다.',
+          '데이터를 기반으로 예측이나 결정을 이끌어 내기 위해 특정한 모델을 구축하고 신규 데이터에 대한 판단이나 의사결정을 한다.',
+          '컴퓨터 스스로 데이터를 학습하여 작업을 수행하는 방법을 익히는 것이 가능하다.',
+          '알고리즘을 이용해 데이터를 분석하고, 분석을 통해 학습하며, 학습한 내용을 기반으로 판단이나 예측을 한다.',
+          '사람이 모든 세부 규칙을 일일이 코드로 작성해야만 동작한다.'
+        ],
+        answerIndex: 4,
+        explanation: '사람이 모든 규칙을 일일이 코딩하는 것은 "규칙 기반 모델"이며, 머신러닝은 데이터로부터 스스로 규칙을 찾습니다.'
+      },
+      {
+        id: 'q8_m2', chapter: 'ch8', type: 'mcq',
+        question: '심층신경망을 활용한 머신러닝 학습을 무엇이라고 하는가?',
+        options: [
+          '약인공지능',
+          '은닉층',
+          '인공신경망',
+          '딥러닝',
+          '강인공지능'
+        ],
+        answerIndex: 3,
+        explanation: '여러 은닉층을 쌓은 심층신경망 기반 학습은 "딥러닝(Deep Learning)"입니다.'
+      },
+      {
+        id: 'q8_m3', chapter: 'ch8', type: 'mcq',
+        question: '다음 중 인공지능, 머신러닝, 인공신경망, 딥러닝의 포함 관계가 바르게 연결된 것은?',
+        options: [
+          '머신러닝 ⊃ 인공지능 ⊃ 딥러닝 ⊃ 인공신경망',
+          '인공지능 ⊃ 딥러닝 ⊃ 인공신경망 ⊃ 머신러닝',
+          '인공지능 ⊃ 머신러닝 ⊃ 인공신경망 ⊃ 딥러닝',
+          '딥러닝 ⊃ 인공지능 ⊃ 머신러닝 ⊃ 인공신경망',
+          '머신러닝 ⊃ 딥러닝 ⊃ 인공지능 ⊃ 인공신경망'
+        ],
+        answerIndex: 2,
+        explanation: '가장 넓은 개념인 인공지능 안에 머신러닝이 있고, 그 안에 인공신경망과 딥러닝이 포함됩니다.'
+      },
+      {
+        id: 'q8_m4', chapter: 'ch8', type: 'mcq',
+        question: '다음 중 머신러닝과 딥러닝의 차이에 대한 기준이 아닌 것은?',
+        options: [
+          '데이터 의존도',
+          '인간의 능력과 비교',
+          '인간의 개입 유무',
+          '심층신경망의 사용 여부',
+          '인공신경망 이용 여부'
+        ],
+        answerIndex: 1,
+        explanation: '② 인간의 능력과 비교는 약인공지능·강인공지능·초인공지능을 나누는 기준입니다.'
+      },
+      {
+        id: 'q8_m5', chapter: 'ch8', type: 'mcq',
+        question: '여러 문제와 답을 함께 학습함으로써 미지의 문제에 대한 올바른 답을 예측하고자 하는 학습 방법은 무엇인가?',
+        options: [
+          '기계학습',
+          '반복학습',
+          '강화학습',
+          '지도학습',
+          '비지도학습'
+        ],
+        answerIndex: 3,
+        explanation: '문제(입력)와 답(레이블) 쌍을 함께 학습하는 방식은 "지도학습"입니다.'
+      },
+      {
+        id: 'q8_m6', chapter: 'ch8', type: 'mcq',
+        question: '강화학습의 주요 개념 중 주어진 문제 상황에서 행동하는 주체를 무엇이라고 하는가?',
+        options: [
+          '상태',
+          '행동',
+          '에이전트',
+          '관찰',
+          '환경'
+        ],
+        answerIndex: 2,
+        explanation: '환경을 관찰하고 행동을 선택하며 보상을 받는 주체는 "에이전트(Agent)"입니다.'
+      },
+      {
+        id: 'q8_m7', chapter: 'ch8', type: 'mcq',
+        question: '다음 중 군집화(Clustering)에 사용되는 대표적인 알고리즘은?',
+        options: [
+          'K-평균 군집화 (및 밀도기반 클러스터링)',
+          'KNN (K-최근접 이웃)',
+          '의사결정나무',
+          '로지스틱 회귀',
+          '서포트 벡터 머신(SVM)'
+        ],
+        answerIndex: 0,
+        explanation: '① K-평균 군집화와 밀도기반 클러스터링(DBSCAN)은 군집화 알고리즘이며, ②~⑤는 지도학습의 분류 알고리즘입니다.'
+      },
+      {
+        id: 'q8_m8', chapter: 'ch8', type: 'mcq',
+        question: '다음 중 머신러닝의 주요 도전 과제가 아닌 것은?',
+        options: [
+          '과적합 현상',
+          '최적합 현상',
+          '유연성 부족',
+          '많은 데이터 확보',
+          '데이터 편향성'
+        ],
+        answerIndex: 1,
+        explanation: '② 최적합은 모델이 일반화 성능을 잘 달성한 이상적 상태이며, 도전 과제는 과적합 현상·유연성 부족·많은 데이터 확보입니다.'
+      },
+
+      // ================= Chapter 9 Quiz =================
+      {
+        id: 'q9_b1', chapter: 'ch9', type: 'blank',
+        question: '( ____ )은 신호를 입력으로 받아 하나의 신호를 출력하며, 신경망의 기원이 되는 알고리즘입니다.',
+        answer: '퍼셉트론',
+        aliases: ['Perceptron'],
+        explanation: '프랑크 로젠블라트가 고안한 퍼셉트론은 현대 인공신경망의 기초 단위입니다.'
+      },
+      {
+        id: 'q9_b2', chapter: 'ch9', type: 'blank',
+        question: '( ____ )는 특징 추출을 하기 위해 주어진 데이터를 변환하는 비지도학습 방식의 딥러닝 알고리즘입니다.',
+        answer: '오토인코더',
+        aliases: ['Autoencoder'],
+        explanation: '오토인코더는 입력을 압축(인코딩)했다가 복원(디코딩)하며 핵심 특징을 추출하는 비지도 신경망입니다.'
+      },
+      {
+        id: 'q9_b3', chapter: 'ch9', type: 'blank',
+        question: '( ____ )은 인간의 신경망을 흉내 낸 머신러닝 기법입니다.',
+        answer: '인공신경망',
+        aliases: ['ANN'],
+        explanation: '뇌의 뉴런 연결 구조를 수학적으로 모델링한 기법이 인공신경망입니다.'
+      },
+      {
+        id: 'q9_b4', chapter: 'ch9', type: 'blank',
+        question: '( ____ )은 다수의 은닉층을 가진 인공신경망을 사용하여 머신러닝 학습을 수행하는 것으로, 심층학습이라고도 부릅니다.',
+        answer: '딥러닝',
+        aliases: ['심층학습'],
+        explanation: '깊은(Deep) 은닉층 구조를 학습시키는 기법이 딥러닝입니다.'
+      },
+      {
+        id: 'q9_b5', chapter: 'ch9', type: 'blank',
+        question: '( ____ ) 함수는 x값의 변화에 따라 0에서 1까지의 값을 출력하는 S자형 함수로, 로지스틱 함수라고도 부릅니다.',
+        answer: '시그모이드',
+        aliases: ['Sigmoid', '시그모이드 함수'],
+        explanation: '시그모이드 함수는 출력값을 0과 1 사이로 압축하는 S자형 활성화 함수입니다.'
+      },
+      {
+        id: 'q9_b6', chapter: 'ch9', type: 'blank',
+        question: '( ____ ) 함수는 렐루 함수와 거의 유사하지만, 차이점은 가중치 곱의 합이 0보다 작을 때의 값도 고려한다는 점입니다.',
+        answer: '리키렐루',
+        aliases: ['Leaky ReLU', '리키 렐루'],
+        explanation: '리키렐루(Leaky ReLU)는 음수 구간에서도 작은 기울기를 유지해 뉴런이 죽는 현상을 완화합니다.'
+      },
+      {
+        id: 'q9_b7', chapter: 'ch9', type: 'blank',
+        question: '( ____ ) 함수는 입력받은 값을 0~1 사이의 값으로 출력되도록 정규화하여 출력들의 총합이 1이 되는 특성을 갖는 함수입니다.',
+        answer: '소프트맥스',
+        aliases: ['Softmax', '소프트맥스 함수'],
+        explanation: '다중 클래스 분류의 출력층에서 각 클래스별 확률 분포를 계산할 때 소프트맥스 함수를 사용합니다.'
+      },
+      {
+        id: 'q9_m1', chapter: 'ch9', type: 'mcq',
+        question: '신경망의 오차를 출력층에서부터 입력층으로 거꾸로 전파시켜 나가며 각 층의 가중치를 계산하는 방법으로, 가중치와 편향을 수정하면서 학습할 수 있는 이 방식은 무엇인가?',
+        options: [
+          '퍼셉트론',
+          '역전파',
+          '머신러닝',
+          '신경망',
+          '활성화 함수'
+        ],
+        answerIndex: 1,
+        explanation: '출력층의 오차를 역방향으로 전달하며 경사하강법으로 가중치를 갱신하는 알고리즘은 "역전파(Backpropagation)"입니다.'
+      },
+      {
+        id: 'q9_m2', chapter: 'ch9', type: 'mcq',
+        question: '다음 중 인공신경망에 대한 설명이 아닌 것은?',
+        options: [
+          '딥러닝의 기원이다.',
+          '사람의 신경망 구조에서 착안했다.',
+          '인간의 신경망 내 가지돌기는 인공신경망의 입력층에 해당한다.',
+          '인간의 신경망 내 축삭말단은 인공신경망의 은닉층에 해당한다.',
+          '인간의 신경망 내 축삭말단은 인공신경망의 출력층에 해당한다.'
+        ],
+        answerIndex: 3,
+        explanation: '신호를 다음 뉴런으로 내보내는 축삭말단은 은닉층이 아니라 "출력층"에 대응합니다.'
+      },
+      {
+        id: 'q9_m3', chapter: 'ch9', type: 'mcq',
+        question: '예측값과 실제값의 차이인 오차들의 제곱에 대한 평균으로, 회귀모델의 오차 측정 방법이기도 한 이것은 무엇인가?',
+        options: [
+          'CNN',
+          'MSE',
+          'RNN',
+          'GAN',
+          'MAE'
+        ],
+        answerIndex: 1,
+        explanation: '오차 제곱의 평균(Mean Squared Error)은 "MSE"입니다. (MAE는 절대값 평균)'
+      },
+      {
+        id: 'q9_m4', chapter: 'ch9', type: 'mcq',
+        question: '로지스틱 함수라고도 부르며, x값의 변화에 따라 0에서 1까지의 값을 출력하는 S자형 함수는 무엇인가?',
+        options: [
+          '소프트맥스 함수',
+          '리키렐루 함수',
+          '렐루 함수',
+          '하이퍼볼릭 탄젠트 함수',
+          '시그모이드 함수'
+        ],
+        answerIndex: 4,
+        explanation: '0~1 사이 S자 곡선을 그리는 함수는 "시그모이드 함수"입니다.'
+      },
+      {
+        id: 'q9_m5', chapter: 'ch9', type: 'mcq',
+        question: '입력받은 값을 0~1 사이의 값으로 출력되도록 정규화하여 출력 값들의 총합이 1이 되는 특성을 갖는 함수는 무엇인가?',
+        options: [
+          '소프트맥스 함수',
+          '리키렐루 함수',
+          '렐루 함수',
+          '하이퍼볼릭 탄젠트 함수',
+          '시그모이드 함수'
+        ],
+        answerIndex: 0,
+        explanation: '출력값들의 총합이 1이 되도록 정규화하는 함수는 "소프트맥스 함수"입니다.'
+      },
+      {
+        id: 'q9_m6', chapter: 'ch9', type: 'mcq',
+        question: '심층 순방향 신경망(DFN)에 대한 설명이 아닌 것은?',
+        options: [
+          '입력층, 은닉층, 출력층으로 이루어져 있다.',
+          'Deep Feedforward Network의 뜻을 가지며, DFN이라고도 부른다.',
+          '시계열 데이터 처리에 최적화된 순환 구조를 가진다.',
+          '딥러닝에서 가장 기본으로 사용하는 인공신경망이다.',
+          '순전파에서 계산한 결과의 편미분값을 오차에 곱하는 역전파 방식으로 학습한다.'
+        ],
+        answerIndex: 2,
+        explanation: '시계열 데이터 처리에 특화된 순환 구조는 RNN이며, DFN은 순방향 구조로 시계열 처리에 한계가 있습니다.'
+      },
+      {
+        id: 'q9_m7', chapter: 'ch9', type: 'mcq',
+        question: '다음 중 LSTM의 구성 요소가 아닌 것은?',
+        options: [
+          '출력 게이트',
+          '망각 게이트',
+          '풀링층',
+          '메모리 셀',
+          '입력 게이트'
+        ],
+        answerIndex: 2,
+        explanation: '③ 풀링층은 합성곱 신경망(CNN)의 구성 요소이며, LSTM은 메모리 셀과 입력·망각·출력 게이트로 이루어집니다.'
+      },
+      {
+        id: 'q9_m8', chapter: 'ch9', type: 'mcq',
+        question: '다음 중 합성곱 신경망(CNN)에 대한 설명이 아닌 것은?',
+        options: [
+          'DFN이나 RNN보다 학습해야 하는 가중치의 수가 적어, 학습 및 예측이 빠르다는 장점이 있다.',
+          '인간의 시각 처리 방식을 모방하였다.',
+          '알파고의 딥러닝 알고리즘으로도 사용되었다.',
+          'Convolutional Neural Network의 뜻을 가지며, CNN이라고도 부른다.',
+          '두 개의 신경망 모델이 서로 경쟁하면서 더 나은 결과를 만들어 내는 강화 학습이다.'
+        ],
+        answerIndex: 4,
+        explanation: '⑤ 두 개의 신경망(생성·판별)이 서로 경쟁하며 학습하는 모델은 "GAN(적대적 생성 신경망)"입니다.'
+      },
+      {
+        id: 'q9_m9', chapter: 'ch9', type: 'mcq',
+        question: '다음 중 워드 임베딩(Word Embedding)에 대한 설명이 아닌 것은?',
+        options: [
+          '단어를 벡터로 표현하는 방법이다.',
+          '워드투벡터의 대표적인 알고리즘으로는 CBOW와 LSTM이 있다.',
+          'TF란 특정 문서에서 특정 단어가 등장하는 횟수를 의미한다.',
+          'FastText는 단어를 벡터로 변환하기 위해 부분 단어라는 개념을 도입하였다.',
+          'Skip-gram은 특정 단어로부터 전체 컨텍스트의 분포(확률)를 예측한다.'
+        ],
+        answerIndex: 1,
+        explanation: '워드투벡터(Word2Vec)의 두 가지 대표 알고리즘은 CBOW와 "Skip-gram"입니다. (LSTM은 순환 신경망 모델)'
+      },
+
+      // ================= Chapter 10 Quiz =================
+      {
+        id: 'q10_b1', chapter: 'ch10', type: 'blank',
+        question: '( ____ )은 대규모의 공급과 수요를 연결해 주는 매개체입니다.',
+        answer: '플랫폼',
+        aliases: ['Platform'],
+        explanation: '생산자와 소비자가 참여해 가치를 교환하는 매개 공간이 플랫폼입니다.'
+      },
+      {
+        id: 'q10_b2', chapter: 'ch10', type: 'blank',
+        question: '플랫폼 유형 중 ( ____ )은 제품이나 콘텐츠를 거래하면서 받는 수수료로 수익을 얻는 비즈니스 모델입니다.',
+        answer: '중개형',
+        aliases: ['중개형 플랫폼'],
+        explanation: '오픈마켓이나 앱스토어처럼 거래 중개 수수료를 수익원으로 삼는 모델이 중개형입니다.'
+      },
+      {
+        id: 'q10_b3', chapter: 'ch10', type: 'blank',
+        question: '플랫폼 유형 중 ( ____ )은 사용자를 확보한 후 광고를 팔아 수익을 창출하는 모델입니다.',
+        answer: '광고형',
+        aliases: ['광고형 플랫폼'],
+        explanation: '검색 포털이나 SNS처럼 대규모 트래픽을 모아 광고 수익을 올리는 유형이 광고형입니다.'
+      },
+      {
+        id: 'q10_b4', chapter: 'ch10', type: 'blank',
+        question: '인공지능 플랫폼을 이용하기 위해서는 대용량의 학습 데이터를 저장할 공간과 컴퓨팅 파워가 필요한데, ( ____ )을 이용한다면 제약 없이 인공지능 서비스를 개발할 수 있습니다.',
+        answer: '클라우드 컴퓨팅',
+        aliases: ['클라우드'],
+        explanation: '클라우드 컴퓨팅은 대규모 연산 자원과 스토리지를 유연하게 제공해 AI 플랫폼 개발을 뒷받침합니다.'
+      },
+      {
+        id: 'q10_b5', chapter: 'ch10', type: 'blank',
+        question: '( ____ )은 클라우드 컴퓨팅 분야에서 시장점유율 70%를 차지하는 기업입니다. 특히 AWS에서 제공하는 인공지능 서비스인 렉스를 이용하면 대화식 서비스 개발이 용이합니다.',
+        answer: '아마존',
+        aliases: ['Amazon'],
+        explanation: '아마존(AWS)은 글로벌 클라우드 시장을 선도하며 대화형 AI 서비스 "아마존 렉스(Lex)"를 제공합니다.'
+      },
+      {
+        id: 'q10_b6', chapter: 'ch10', type: 'blank',
+        question: '마이크로소프트는 자사의 클라우드 컴퓨팅 서비스인 ( ____ )에서 인공지능 관련 서비스를 제공하고 있습니다.',
+        answer: '마이크로소프트 애저',
+        aliases: ['애저', 'Azure', 'MS 애저'],
+        explanation: '마이크로소프트의 클라우드 플랫폼 브랜드는 "애저(Microsoft Azure)"입니다.'
+      },
+      {
+        id: 'q10_b7', chapter: 'ch10', type: 'blank',
+        question: '( ____ )은 센서와 인공지능 기술을 이용하여 사람을 인식하고 반응함으로써 인간의 동반자로서의 역할을 수행하는 로봇입니다.',
+        answer: '반려로봇',
+        aliases: ['소셜 로봇'],
+        explanation: '독거노인 돌봄이나 정서적 교감을 위해 사람과 상호작용하는 로봇이 반려로봇입니다.'
+      },
+      {
+        id: 'q10_m1', chapter: 'ch10', type: 'mcq',
+        question: '다음 중 플랫폼에 대한 설명이 아닌 것은?',
+        options: [
+          '본래의 의미는 기차역이다.',
+          '간결하면서도 단편적인 형태로 비즈니스가 이루어진다.',
+          '기업의 상품이나 서비스가 소비자에게 다양한 방식으로 가치 교환되거나 소비된다.',
+          '최근 몇 년 사이, 기업의 파이프라인 방식은 플랫폼 구조로 빠르게 변화하였다.',
+          '대규모의 공급과 수요를 연결해 주는 매개체이다.'
+        ],
+        answerIndex: 1,
+        explanation: '② 단편적이고 일방향적인 형태는 과거 "파이프라인" 방식이며, 플랫폼은 다자간 상호작용 생태계입니다.'
+      },
+      {
+        id: 'q10_m2', chapter: 'ch10', type: 'mcq',
+        question: '플랫폼의 수익모델 유형에 해당하지 않는 것은?',
+        options: [
+          '중개형',
+          '락인형',
+          '광고형',
+          '분배형',
+          '구독형'
+        ],
+        answerIndex: 3,
+        explanation: '교재에서 구분하는 플랫폼의 3대 수익모델 유형은 ① 중개형, ② 락인형, ③ 광고형입니다.'
+      },
+      {
+        id: 'q10_m3', chapter: 'ch10', type: 'mcq',
+        question: '다음 중 아마존(Amazon)에 대한 설명이 아닌 것은?',
+        options: [
+          'AWS는 클라우드 컴퓨팅 분야에서 높은 시장점유율을 차지하고 있다.',
+          '인공지능 관련 주요 기술로 GCP가 있다.',
+          '아마존 렉스라는 인공지능 플랫폼 서비스를 제공하고 있다.',
+          '취급 상품을 다양화하면서 전자상거래 기업으로 변화하였다.',
+          '처음에는 온라인 서점으로 시작했다.'
+        ],
+        answerIndex: 1,
+        explanation: '② GCP(Google Cloud Platform)는 아마존이 아니라 "구글"의 클라우드 플랫폼입니다.'
+      },
+      {
+        id: 'q10_m4', chapter: 'ch10', type: 'mcq',
+        question: '구글이 클라우드 서버 자원을 무료로 배포하는 이유는 무엇인가?',
+        options: [
+          '고객 확보를 위해',
+          '사회적 기업으로 변모하기 위해',
+          '인공지능 서비스 테스트를 하기 위해',
+          '가성비가 떨어지기 때문',
+          '시장 반응을 보기 위해'
+        ],
+        answerIndex: 0,
+        explanation: '개발자와 기업을 자사 클라우드 생태계로 유입시켜 장기적인 "고객 확보"를 달성하기 위함입니다.'
+      },
+      {
+        id: 'q10_m5', chapter: 'ch10', type: 'mcq',
+        question: '초고령사회를 대비한 인공지능 맞춤형 서비스를 무엇이라고 하는가?',
+        options: [
+          'AI 배송',
+          '무인 스토어',
+          'AI 호텔',
+          '시니어케어 AI',
+          'AI 로봇'
+        ],
+        answerIndex: 3,
+        explanation: '고령층의 건강 관리, 안전 모니터링, 정서 지원을 담당하는 서비스는 "시니어케어 AI"입니다.'
+      },
+
+      // ================= Chapter 11 Quiz =================
+      {
+        id: 'q11_b1', chapter: 'ch11', type: 'blank',
+        question: '( ____ )은 기존의 수학·과학 교육에 기술과 공학적인 설계 기반 학습을 의도적으로 결합시킨 과학·기술·공학·수학의 결합학습이라고 할 수 있습니다.',
+        answer: 'STEM',
+        aliases: ['STEM 교육', '스템'],
+        explanation: 'Science, Technology, Engineering, Mathematics의 머리글자를 딴 융합 교육 개념이 STEM입니다.'
+      },
+      {
+        id: 'q11_b2', chapter: 'ch11', type: 'blank',
+        question: '( ____ )란 소프트웨어가 혁신과 성장의 중심이 되어 개인, 기업, 국가의 경쟁력을 좌우하는 사회를 말합니다.',
+        answer: '소프트웨어 중심사회',
+        aliases: ['소프트웨어 중심 사회', 'SW 중심사회'],
+        explanation: '소프트웨어 역량이 국가와 개인 경쟁력의 핵심이 되는 사회를 소프트웨어 중심사회라 합니다.'
+      },
+      {
+        id: 'q11_b3', chapter: 'ch11', type: 'blank',
+        question: '( ____ )는 로봇의 노동으로 생산하는 경제적 가치에 세금을 부과하는 것으로, 로봇을 전자인간으로 간주하고 이를 소유한 사람이나 기업으로부터 세금을 걷겠다는 의미입니다.',
+        answer: '로봇세',
+        aliases: ['Robot Tax'],
+        explanation: 'AI·로봇 자동화로 인한 일자리 감소와 세수 부족에 대응하기 위해 논의되는 세금이 로봇세입니다.'
+      },
+      {
+        id: 'q11_b4', chapter: 'ch11', type: 'blank',
+        question: '우리나라 저작권법은 ( ____ )을 인간의 사상 또는 감정을 표현한 창작물로 정의하고 있습니다. 이에 따라 인공지능 창작물은 저작권법에 의해 보호받지 못하고 있습니다.',
+        answer: '저작물',
+        aliases: ['저작권'],
+        explanation: '현행 저작권법은 창작 주체를 "인간"으로 한정하므로 AI 단독 창작물은 저작물로 인정받지 못합니다.'
+      },
+      {
+        id: 'q11_m1', chapter: 'ch11', type: 'mcq',
+        question: '다음 중 STEM에 해당하지 않는 과목은?',
+        options: [
+          '수학',
+          '국어',
+          '공학',
+          '기술',
+          '과학'
+        ],
+        answerIndex: 1,
+        explanation: 'STEM은 과학(S), 기술(T), 공학(E), 수학(M)을 의미하므로 ② 국어는 포함되지 않습니다.'
+      },
+      {
+        id: 'q11_m2', chapter: 'ch11', type: 'mcq',
+        question: '세계적으로 STEM 교육이 강조되는 이유에 해당하지 않는 것은?',
+        options: [
+          '기술 및 공학 분야의 전문가 부족 해결',
+          '수포자와 과포자 구제',
+          '문제해결 능력 향상',
+          '개인의 자아발전에 도움',
+          '미래 융합형 인재 양성'
+        ],
+        answerIndex: 1,
+        explanation: 'STEM 교육의 핵심 목적은 기술·공학 전문가 부족 해결, 문제해결 능력 향상, 개인의 자아발전입니다.'
+      },
+      {
+        id: 'q11_m3', chapter: 'ch11', type: 'mcq',
+        question: '새로운 것을 생각해 내는 능력을 의미하며, 일상에서 새로운 문제 또는 관계를 발견하거나 독특한 아이디어를 산출하는 사고능력을 무엇이라고 하는가?',
+        options: [
+          '어휘력',
+          '수리능력',
+          '창의력',
+          '탐구력',
+          '지혜'
+        ],
+        answerIndex: 2,
+        explanation: '기존 틀을 벗어나 새롭고 독창적인 아이디어를 만들어 내는 능력은 "창의력"입니다.'
+      },
+      {
+        id: 'q11_m4', chapter: 'ch11', type: 'mcq',
+        question: '로봇의 노동으로 생산하는 경제적 가치에 부과되는 세금을 무엇이라고 하는가?',
+        options: [
+          '부가세',
+          '부동산세',
+          '간접세',
+          '소득세',
+          '로봇세'
+        ],
+        answerIndex: 4,
+        explanation: '로봇을 소유한 기업·개인에게 부과하는 세금은 "로봇세"입니다.'
+      },
+      {
+        id: 'q11_m5', chapter: 'ch11', type: 'mcq',
+        question: '정부가 로봇세를 도입하려는 이유에 해당하지 않는 것은?',
+        options: [
+          '세수 확보',
+          '로봇 품질 향상',
+          '실직자 재교육 및 생활 지원',
+          '고용의 중립성',
+          '복지 재원 마련'
+        ],
+        answerIndex: 1,
+        explanation: '② 로봇 품질 향상은 기업 R&D의 영역이며, 정부의 로봇세 도입 목적은 세수 확보·실직자 지원·고용 중립성입니다.'
+      },
+      {
+        id: 'q11_m6', chapter: 'ch11', type: 'mcq',
+        question: '2014년에 소프트뱅크가 개발했으며 사람의 감정을 인식한 후 행동을 결정하는 로봇은 무엇인가?',
+        options: [
+          '터미네이터',
+          'HAL 9000',
+          '페퍼',
+          '아시모',
+          '앤드류'
+        ],
+        answerIndex: 2,
+        explanation: '소프트뱅크 로보틱스가 2014년 공개한 감정 인식 휴머노이드 로봇은 "페퍼(Pepper)"입니다.'
+      },
+      {
+        id: 'q11_m7', chapter: 'ch11', type: 'mcq',
+        question: '다음 중 창의적 사고능력과 관련이 없는 것은?',
+        options: [
+          '스스로 학습 방법을 체득하여 다양한 경험을 한 뒤 학습자 각자의 개성과 창의성을 발휘한다.',
+          '즐겁게 능동적으로 학습에 참여한다.',
+          '초지능 기계는 인간의 지적 능력과 큰 차이가 없다.',
+          '자신의 생각을 창의적으로 표현한다.',
+          '다양한 과제수행을 통해 논리적이고 과학적인 문제해결 능력을 향상시킨다.'
+        ],
+        answerIndex: 2,
+        explanation: '초지능 기계는 인간의 지적 능력을 훨씬 초월하는 개념이며, 창의적 사고능력 설명과 무관합니다.'
+      }
+    ];
+
+    // =========================================================
+    // 상태 관리 및 localStorage 연동
+    // =========================================================
+    const STORAGE_KEYS = {
+      THEME: 'ai_flashcard_theme_v1',
+      RATINGS: 'ai_flashcard_ratings_v1',     // { [cardId]: 'hard' | 'medium' | 'easy' }
+      QUIZ_STATE: 'ai_flashcard_quiz_v1'     // { [quizId]: { userAnswer: string|number, isCorrect: boolean } }
+    };
+
+    let state = {
+      activeTab: 'summary',          // 'summary' | 'quiz'
+      selectedChapter: 'all',
+      searchQuery: '',
+      hardOnly: false,
+      openCards: new Set(),
+      openHints: new Set(),
+      ratings: {},
+      quizTypeFilter: 'all',         // 'all' | 'blank' | 'mcq'
+      wrongOnly: false,
+      quizResults: {}
+    };
+
+    // 초기 데이터 로드
+    function loadPersistedState() {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+
+        const savedRatings = localStorage.getItem(STORAGE_KEYS.RATINGS);
+        if (savedRatings) state.ratings = JSON.parse(savedRatings);
+
+        const savedQuiz = localStorage.getItem(STORAGE_KEYS.QUIZ_STATE);
+        if (savedQuiz) state.quizResults = JSON.parse(savedQuiz);
+      } catch (e) {
+        console.warn('저장된 학습 데이터를 불러오는 중 오류 발생:', e);
+      }
+    }
+
+    function saveRatings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.RATINGS, JSON.stringify(state.ratings));
+      } catch (e) {}
+    }
+
+    function saveQuizResults() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.QUIZ_STATE, JSON.stringify(state.quizResults));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    // =========================================================
+    // 상단 대시보드 & 카운터 업데이트
+    // =========================================================
+    function updateDashboard() {
+      const totalCards = SUMMARY_CARDS.length;
+      let hard = 0, medium = 0, easy = 0;
+
+      SUMMARY_CARDS.forEach(card => {
+        const r = state.ratings[card.id];
+        if (r === 'hard') hard++;
+        else if (r === 'medium') medium++;
+        else if (r === 'easy') easy++;
+      });
+
+      const ratedCount = hard + medium + easy;
+      const unrated = totalCards - ratedCount;
+      const percent = totalCards > 0 ? Math.round((ratedCount / totalCards) * 100) : 0;
+
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressFraction').textContent = `(${ratedCount} / ${totalCards} 평가 완료)`;
+      document.getElementById('progressBarFill').style.width = `${percent}%`;
+
+      document.getElementById('countHard').textContent = hard;
+      document.getElementById('countMedium').textContent = medium;
+      document.getElementById('countEasy').textContent = easy;
+      document.getElementById('countUnrated').textContent = unrated;
+
+      document.getElementById('summaryTotalBadge').textContent = totalCards;
+      document.getElementById('quizTotalBadge').textContent = QUIZ_ITEMS.length;
+
+      // 퀴즈 점수 & 오답 수 업데이트
+      const resultsArr = Object.values(state.quizResults);
+      const solvedCount = resultsArr.length;
+      const correctCount = resultsArr.filter(r => r.isCorrect).length;
+      const wrongCount = resultsArr.filter(r => !r.isCorrect).length;
+
+      document.getElementById('quizScoreText').textContent = `${correctCount} / ${solvedCount} 정답`;
+      document.getElementById('wrongCountBadge').textContent = wrongCount;
+    }
+
+    // =========================================================
+    // 챕터 필터 바 렌더링
+    // =========================================================
+    function renderChapterFilters() {
+      const container = document.getElementById('chapterFilterContainer');
+      container.innerHTML = CHAPTERS.map(ch => {
+        const isSelected = state.selectedChapter === ch.id;
+        return `
+          <button type="button" data-chapter="${ch.id}"
+            class="chapter-chip shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${
+              isSelected
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'
+            }">
+            ${ch.title}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.chapter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedChapter = btn.dataset.chapter;
+          renderChapterFilters();
+          if (state.activeTab === 'summary') renderSummaryCards();
+          else renderQuizCards();
+        });
+      });
+    }
+
+    // =========================================================
+    // 모드 1: 요약 카드 리스트 렌더링
+    // =========================================================
+    function getFilteredSummaryCards() {
+      return SUMMARY_CARDS.filter(card => {
+        if (state.selectedChapter !== 'all' && card.chapter !== state.selectedChapter) return false;
+        if (state.hardOnly && state.ratings[card.id] !== 'hard') return false;
+        if (state.searchQuery.trim() !== '') {
+          const q = state.searchQuery.trim().toLowerCase();
+          const inQ = card.question.toLowerCase().includes(q);
+          const inA = card.answer.toLowerCase().includes(q);
+          const inT = card.tags.some(t => t.toLowerCase().includes(q));
+          if (!inQ && !inA && !inT) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderSummaryCards() {
+      const listEl = document.getElementById('summaryCardsList');
+      const filtered = getFilteredSummaryCards();
+      document.getElementById('summaryResultCount').textContent = `총 ${filtered.length}개의 개념 카드`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">조건에 일치하는 요약 카드가 없습니다.</p>
+            <p class="text-xs text-slate-400 mt-1">검색어를 지우거나 다른 챕터·필터를 선택해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const chapterMap = Object.fromEntries(CHAPTERS.map(c => [c.id, c.title]));
+
+      listEl.innerHTML = filtered.map((card, idx) => {
+        const isOpen = state.openCards.has(card.id);
+        const isHintOpen = state.openHints.has(card.id);
+        const rating = state.ratings[card.id] || '';
+
+        const ratingBadge = rating === 'hard'
+          ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">어려움</span>'
+          : rating === 'medium'
+          ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">보통</span>'
+          : rating === 'easy'
+          ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">쉬움</span>'
+          : '';
+
+        return `
+          <article class="bg-white dark:bg-slate-900 border ${isOpen ? 'border-indigo-300 dark:border-indigo-700/80 shadow-md' : 'border-slate-200 dark:border-slate-800 shadow-xs'} rounded-2xl transition-all duration-200 overflow-hidden">
+            <!-- 카드 헤더 (클릭하여 펼침/접힘) -->
+            <div data-toggle-card="${card.id}" role="button" tabindex="0"
+              class="card-header p-4 sm:p-5 cursor-pointer select-none flex items-start justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <div class="space-y-1.5 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 px-2 py-0.5 rounded-md">
+                    ${chapterMap[card.chapter]}
+                  </span>
+                  ${ratingBadge}
+                </div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                  Q${idx + 1}. ${card.question}
+                </h2>
+              </div>
+
+              <div class="shrink-0 mt-1 w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400' : ''}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 힌트 영역 (펼치기 전에도 버튼으로 확인 가능) -->
+            <div class="px-4 sm:px-5 pb-3 flex items-center justify-between gap-2 border-t border-slate-100/80 dark:border-slate-800/60 pt-2.5">
+              <button type="button" data-toggle-hint="${card.id}"
+                class="hint-btn text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1 transition">
+                <span>💡 ${isHintOpen ? '힌트 숨기기' : '기억 힌트 보기'}</span>
+              </button>
+              <span class="text-[11px] text-slate-400 dark:text-slate-500">
+                ${isOpen ? '접으려면 상단 클릭' : '정답을 떠올린 뒤 클릭'}
+              </span>
+            </div>
+
+            ${isHintOpen ? `
+              <div class="mx-4 sm:mx-5 mb-3 px-3.5 py-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200">
+                <strong>힌트:</strong> ${card.hint}
+              </div>
+            ` : ''}
+
+            <!-- 아코디언 정답 본문 -->
+            <div class="accordion-content ${isOpen ? 'open' : ''}">
+              <div class="accordion-inner">
+                <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 space-y-3.5">
+                  <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed font-normal">
+                    ${card.answer}
+                  </p>
+
+                  <!-- 연계 태그 & 자가 평가 버튼 -->
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-700/60">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${card.tags.map(tag => `
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                          ${tag}
+                        </span>
+                      `).join('')}
+                    </div>
+
+                    <div class="flex items-center gap-1.5 self-end sm:self-auto">
+                      <span class="text-[11px] text-slate-400 mr-1">암기 상태:</span>
+                      <button type="button" data-rate-id="${card.id}" data-rate-val="hard"
+                        class="rate-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border ${
+                          rating === 'hard'
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40'
+                        }">
+                        어려움
+                      </button>
+                      <button type="button" data-rate-id="${card.id}" data-rate-val="medium"
+                        class="rate-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border ${
+                          rating === 'medium'
+                            ? 'bg-amber-500 text-white border-amber-500'
+                            : 'bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900/60 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                        }">
+                        보통
+                      </button>
+                      <button type="button" data-rate-id="${card.id}" data-rate-val="easy"
+                        class="rate-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border ${
+                          rating === 'easy'
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/60 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                        }">
+                        쉬움
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // 카드 헤더 클릭 이벤트
+      listEl.querySelectorAll('[data-toggle-card]').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.toggleCard;
+          if (state.openCards.has(id)) state.openCards.delete(id);
+          else state.openCards.add(id);
+          renderSummaryCards();
+        });
+      });
+
+      // 힌트 토글 이벤트
+      listEl.querySelectorAll('[data-toggle-hint]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.toggleHint;
+          if (state.openHints.has(id)) state.openHints.delete(id);
+          else state.openHints.add(id);
+          renderSummaryCards();
+        });
+      });
+
+      // 자가 평가 버튼 이벤트
+      listEl.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.rateId;
+          const val = btn.dataset.rateVal;
+          if (state.ratings[id] === val) {
+            delete state.ratings[id];
+          } else {
+            state.ratings[id] = val;
+          }
+          saveRatings();
+          updateDashboard();
+          renderSummaryCards();
+        });
+      });
+    }
+
+    // =========================================================
+    // 모드 2: 연습문제 실전 퀴즈 렌더링 & 채점
+    // =========================================================
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/[()·\-_.,]/g, '');
+    }
+
+    function checkBlankAnswer(item, userInput) {
+      const normUser = normalizeText(userInput);
+      if (!normUser) return false;
+      const candidates = [item.answer, ...(item.aliases || [])];
+      return candidates.some(ans => normalizeText(ans) === normUser);
+    }
+
+    function getFilteredQuizzes() {
+      return QUIZ_ITEMS.filter(q => {
+        if (state.selectedChapter !== 'all' && q.chapter !== state.selectedChapter) return false;
+        if (state.quizTypeFilter !== 'all' && q.type !== state.quizTypeFilter) return false;
+        if (state.wrongOnly) {
+          const res = state.quizResults[q.id];
+          if (!res || res.isCorrect) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderQuizCards() {
+      const listEl = document.getElementById('quizCardsList');
+      const filtered = getFilteredQuizzes();
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">표시할 연습문제가 없습니다.</p>
+            <p class="text-xs text-slate-400 mt-1">다른 챕터를 선택하거나 오답 노트 필터를 해제해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const chapterMap = Object.fromEntries(CHAPTERS.map(c => [c.id, c.title]));
+      const circleNums = ['①', '②', '③', '④', '⑤'];
+
+      listEl.innerHTML = filtered.map((q, idx) => {
+        const result = state.quizResults[q.id];
+        const isSolved = Boolean(result);
+        const isCorrect = isSolved && result.isCorrect;
+
+        let bodyHtml = '';
+
+        if (q.type === 'blank') {
+          const savedVal = isSolved ? result.userAnswer : '';
+          bodyHtml = `
+            <div class="mt-3 flex flex-col sm:flex-row gap-2">
+              <input type="text" id="input_${q.id}" value="${savedVal.replace(/"/g, '&quot;')}"
+                placeholder="빈칸에 들어갈 핵심 용어를 입력하세요"
+                class="blank-input flex-1 px-3.5 py-2.5 text-sm rounded-xl border ${
+                  isSolved
+                    ? (isCorrect
+                        ? 'border-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/30 dark:border-emerald-700'
+                        : 'border-rose-400 bg-rose-50/50 dark:bg-rose-950/30 dark:border-rose-700')
+                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800'
+                } focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" data-submit-blank="${q.id}"
+                class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0">
+                ${isSolved ? '다시 채점' : '정답 확인'}
+              </button>
+            </div>
+          `;
+        } else {
+          // 객관식 5지선다
+          bodyHtml = `
+            <div class="mt-3 space-y-2">
+              ${q.options.map((opt, optIdx) => {
+                let optClass = 'border-slate-200 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-800/50 hover:border-indigo-300 dark:hover:border-indigo-700 text-slate-700 dark:text-slate-200';
+                if (isSolved) {
+                  if (optIdx === q.answerIndex) {
+                    optClass = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-semibold';
+                  } else if (optIdx === result.userAnswer && !isCorrect) {
+                    optClass = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200';
+                  }
+                }
+                return `
+                  <button type="button" data-mcq-id="${q.id}" data-opt-idx="${optIdx}"
+                    class="mcq-option-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition flex items-start gap-2.5 ${optClass}">
+                    <span class="font-bold shrink-0">${circleNums[optIdx]}</span>
+                    <span class="leading-snug">${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        const feedbackHtml = isSolved ? `
+          <div class="mt-3.5 p-3.5 rounded-xl border text-xs leading-relaxed ${
+            isCorrect
+              ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200'
+              : 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-200'
+          }">
+            <div class="font-bold mb-1 flex items-center justify-between">
+              <span>${isCorrect ? '✅ 정답입니다!' : `❌ 오답입니다. 정답: ${q.type === 'blank' ? q.answer : `${circleNums[q.answerIndex]} ${q.options[q.answerIndex]}`}`}</span>
+            </div>
+            <p class="opacity-90">${q.explanation}</p>
+          </div>
+        ` : '';
+
+        return `
+          <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 px-2 py-0.5 rounded-md">
+                  ${chapterMap[q.chapter]}
+                </span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  ${q.type === 'blank' ? '빈칸 채우기' : '객관식 5지선다'}
+                </span>
+              </div>
+              ${isSolved ? `
+                <span class="text-[11px] font-bold ${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                  ${isCorrect ? '정답 완료' : '오답 체크됨'}
+                </span>
+              ` : ''}
+            </div>
+
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 whitespace-pre-line leading-relaxed">
+              ${idx + 1}. ${q.question}
+            </h3>
+
+            ${bodyHtml}
+            ${feedbackHtml}
+          </article>
+        `;
+      }).join('');
+
+      // 객관식 선택 이벤트
+      listEl.querySelectorAll('.mcq-option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qId = btn.dataset.mcqId;
+          const optIdx = Number(btn.dataset.optIdx);
+          const item = QUIZ_ITEMS.find(x => x.id === qId);
+          if (!item) return;
+
+          state.quizResults[qId] = {
+            userAnswer: optIdx,
+            isCorrect: optIdx === item.answerIndex
+          };
+          saveQuizResults();
+          updateDashboard();
+          renderQuizCards();
+        });
+      });
+
+      // 빈칸 채우기 제출 이벤트 (버튼 클릭 & 엔터키)
+      listEl.querySelectorAll('[data-submit-blank]').forEach(btn => {
+        const submitHandler = () => {
+          const qId = btn.dataset.submitBlank;
+          const inputEl = document.getElementById(`input_${qId}`);
+          const item = QUIZ_ITEMS.find(x => x.id === qId);
+          if (!inputEl || !item) return;
+
+          const val = inputEl.value.trim();
+          if (!val) {
+            showToast('정답을 입력한 뒤 확인해 주세요.');
+            inputEl.focus();
+            return;
+          }
+
+          state.quizResults[qId] = {
+            userAnswer: val,
+            isCorrect: checkBlankAnswer(item, val)
+          };
+          saveQuizResults();
+          updateDashboard();
+          renderQuizCards();
+        };
+
+        btn.addEventListener('click', submitHandler);
+        const inputEl = document.getElementById(`input_${btn.dataset.submitBlank}`);
+        if (inputEl) {
+          inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitHandler();
+          });
+        }
+      });
+    }
+
+    // =========================================================
+    // UI 컨트롤 바인딩
+    // =========================================================
+    function initEventListeners() {
+      // 다크/라이트 테마 토글
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      });
+
+      // 탭 전환: 요약 모드 vs 퀴즈 모드
+      const tabSummaryBtn = document.getElementById('tabSummaryBtn');
+      const tabQuizBtn = document.getElementById('tabQuizBtn');
+      const summarySection = document.getElementById('summarySection');
+      const quizSection = document.getElementById('quizSection');
+
+      tabSummaryBtn.addEventListener('click', () => {
+        state.activeTab = 'summary';
+        tabSummaryBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+        tabQuizBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        summarySection.classList.remove('hidden');
+        quizSection.classList.add('hidden');
+        renderSummaryCards();
+      });
+
+      tabQuizBtn.addEventListener('click', () => {
+        state.activeTab = 'quiz';
+        tabQuizBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+        tabSummaryBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        quizSection.classList.remove('hidden');
+        summarySection.classList.add('hidden');
+        renderQuizCards();
+      });
+
+      // 요약 검색창
+      document.getElementById('summarySearchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderSummaryCards();
+      });
+
+      // 어려움만 모아보기 토글
+      const hardOnlyBtn = document.getElementById('filterHardOnlyBtn');
+      hardOnlyBtn.addEventListener('click', () => {
+        state.hardOnly = !state.hardOnly;
+        if (state.hardOnly) {
+          hardOnlyBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+          hardOnlyBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        } else {
+          hardOnlyBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+          hardOnlyBtn.classList.add('text-slate-600', 'dark:text-slate-300');
+        }
+        renderSummaryCards();
+      });
+
+      // 전체 펼치기 / 접기
+      document.getElementById('expandAllBtn').addEventListener('click', () => {
+        getFilteredSummaryCards().forEach(c => state.openCards.add(c.id));
+        renderSummaryCards();
+      });
+
+      document.getElementById('collapseAllBtn').addEventListener('click', () => {
+        getFilteredSummaryCards().forEach(c => state.openCards.delete(c.id));
+        renderSummaryCards();
+      });
+
+      // 퀴즈 유형 필터 버튼
+      document.querySelectorAll('.quiz-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quizTypeFilter = btn.dataset.quizType;
+          document.querySelectorAll('.quiz-type-btn').forEach(b => {
+            b.className = 'quiz-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          });
+          btn.className = 'quiz-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+          renderQuizCards();
+        });
+      });
+
+      // 오답 노트만 풀기 토글
+      const wrongOnlyBtn = document.getElementById('wrongOnlyBtn');
+      wrongOnlyBtn.addEventListener('click', () => {
+        state.wrongOnly = !state.wrongOnly;
+        if (state.wrongOnly) {
+          wrongOnlyBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+          wrongOnlyBtn.classList.remove('text-rose-600', 'dark:text-rose-400');
+        } else {
+          wrongOnlyBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+          wrongOnlyBtn.classList.add('text-rose-600', 'dark:text-rose-400');
+        }
+        renderQuizCards();
+      });
+
+      // 초기화 모달 제어
+      const modal = document.getElementById('confirmModal');
+      let pendingResetAction = null;
+
+      function openResetModal(title, desc, action) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalDesc').textContent = desc;
+        pendingResetAction = action;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeResetModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingResetAction = null;
+      }
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        openResetModal(
+          '전체 학습 기록 초기화',
+          '저장된 난이도 평가(어려움/보통/쉬움)와 연습문제 풀이 기록을 모두 초기화할까요?',
+          () => {
+            state.ratings = {};
+            state.quizResults = {};
+            state.openCards.clear();
+            state.openHints.clear();
+            saveRatings();
+            saveQuizResults();
+            updateDashboard();
+            renderSummaryCards();
+            renderQuizCards();
+            showToast('전체 학습 기록이 초기화되었습니다.');
+          }
+        );
+      });
+
+      document.getElementById('resetQuizBtn').addEventListener('click', () => {
+        openResetModal(
+          '퀴즈 풀이 기록 초기화',
+          '연습문제 채점 및 오답 노트 기록을 모두 지우고 처음부터 다시 풀까요?',
+          () => {
+            state.quizResults = {};
+            saveQuizResults();
+            updateDashboard();
+            renderQuizCards();
+            showToast('퀴즈 풀이 기록이 초기화되었습니다.');
+          }
+        );
+      });
+
+      document.getElementById('modalCancelBtn').addEventListener('click', closeResetModal);
+      document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+        if (pendingResetAction) pendingResetAction();
+        closeResetModal();
+      });
+    }
+
+    // 앱 시작
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      initEventListeners();
+      renderChapterFilters();
+      updateDashboard();
+      renderSummaryCards();
+    });
+  </script>
+</body>
+</html>
