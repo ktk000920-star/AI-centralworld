@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko" class="light">
 <head>
@@ -83,7 +82,7 @@
           <!-- 학습 초기화 버튼 -->
           <button id="resetProgressBtn" type="button"
             class="px-3 py-2 text-xs font-medium rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            전체 초기화
+            초기화
           </button>
           <!-- 다크/라이트 모드 토글 -->
           <button id="themeToggleBtn" type="button" aria-label="테마 전환"
@@ -202,7 +201,7 @@
          ========================================== -->
     <section id="quizSection" class="hidden space-y-4">
       <!-- 퀴즈 필터 & 상태 바 -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <button data-quiz-type="all" class="quiz-type-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">
             전체 유형
@@ -215,34 +214,19 @@
           </button>
           <button id="wrongOnlyBtn" type="button"
             class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-200 dark:border-rose-900/70 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
-            오답 보관함 모아보기 (<span id="wrongCountBadge">0</span>)
+            오답 노트만 풀기 (<span id="wrongCountBadge">0</span>)
           </button>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 text-xs">
-          <span class="text-slate-500 dark:text-slate-400 mr-1">
-            최근 정답률: <strong id="quizScoreText" class="text-indigo-600 dark:text-indigo-400">0 / 0</strong>
+        <div class="flex items-center justify-between sm:justify-end gap-3 text-xs">
+          <span class="text-slate-500 dark:text-slate-400">
+            정답률: <strong id="quizScoreText" class="text-indigo-600 dark:text-indigo-400">0 / 0</strong>
           </span>
-          <button id="retryAllWrongBtn" type="button"
-            class="px-2.5 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-900/70 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-semibold transition">
-            오답 보관함 일괄 재도전
-          </button>
           <button id="resetQuizBtn" type="button"
             class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            퀴즈·보관함 초기화
+            퀴즈 기록 초기화
           </button>
         </div>
-      </div>
-
-      <!-- 오답 보관함 안내 배너 (오답 보관함 필터 활성 시 표시) -->
-      <div id="wrongArchiveBanner" class="hidden bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/60 rounded-2xl px-4 py-3 text-xs text-rose-900 dark:text-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <strong>오답 보관함 모드:</strong> 한 번이라도 틀렸던 문제는 다시 맞혀도 보관함 목록에 유지되며, 각 문제의 <strong>「다시 풀기」</strong> 버튼으로 언제든 재응시할 수 있습니다.
-        </div>
-        <button id="clearResolvedArchiveBtn" type="button"
-          class="shrink-0 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold hover:bg-rose-100/70 dark:hover:bg-rose-950 transition">
-          재도전 정답 완료 항목 정리
-        </button>
       </div>
 
       <!-- 퀴즈 카드 리스트 -->
@@ -266,7 +250,7 @@
         </button>
         <button id="modalConfirmBtn" type="button"
           class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
-          실행
+          초기화 실행
         </button>
       </div>
     </div>
@@ -750,8 +734,7 @@
       },
       {
         id: 'q1_m4', chapter: 'ch1', type: 'mcq',
-        question: '다음 설명을 읽고 무엇에 대한 설명인지 고르시오.
-«이것은 유한한 시간 내에 특정 문제를 해결하기 위한 일련의 순서에 따른 계산 및 풀이 절차의 집합으로, 일반적으로 입력층, 은닉층, 출력층으로 구분됩니다.»',
+        question: '다음 설명을 읽고 무엇에 대한 설명인지 고르시오.\n«이것은 유한한 시간 내에 특정 문제를 해결하기 위한 일련의 순서에 따른 계산 및 풀이 절차의 집합으로, 일반적으로 입력층, 은닉층, 출력층으로 구분됩니다.»',
         options: [
           '머신러닝',
           '딥러닝',
@@ -932,8 +915,7 @@
       },
       {
         id: 'q2_m6', chapter: 'ch2', type: 'mcq',
-        question: '다음 설명을 읽고 A에 들어갈 알맞은 용어를 고르시오.
-«협업 기반 추천 시스템에 사용자에 대한 데이터가 하나도 저장되어 있지 않다면 신규 사용자에게는 어떠한 아이템도 추천할 수 없게 됩니다. A(이)란 이러한 상황을 일컫는 말로, "새로 시작할 때의 곤란함"을 의미합니다.»',
+        question: '다음 설명을 읽고 A에 들어갈 알맞은 용어를 고르시오.\n«협업 기반 추천 시스템에 사용자에 대한 데이터가 하나도 저장되어 있지 않다면 신규 사용자에게는 어떠한 아이템도 추천할 수 없게 됩니다. A(이)란 이러한 상황을 일컫는 말로, "새로 시작할 때의 곤란함"을 의미합니다.»',
         options: [
           '콜드 스타트',
           '롱테일',
@@ -2269,13 +2251,12 @@
     ];
 
     // =========================================================
-    // 상태 관리 및 localStorage 연동 (방식 B: 오답 보관함 + 재도전)
+    // 상태 관리 및 localStorage 연동
     // =========================================================
     const STORAGE_KEYS = {
       THEME: 'ai_flashcard_theme_v1',
-      RATINGS: 'ai_flashcard_ratings_v1',           // { [cardId]: 'hard' | 'medium' | 'easy' }
-      QUIZ_STATE: 'ai_flashcard_quiz_v1',           // { [quizId]: { userAnswer: string|number, isCorrect: boolean } }
-      WRONG_ARCHIVE: 'ai_flashcard_wrong_archive_v1' // { [quizId]: { wrongCount: number, lastWrongAt: string, resolved: boolean } }
+      RATINGS: 'ai_flashcard_ratings_v1',     // { [cardId]: 'hard' | 'medium' | 'easy' }
+      QUIZ_STATE: 'ai_flashcard_quiz_v1'     // { [quizId]: { userAnswer: string|number, isCorrect: boolean } }
     };
 
     let state = {
@@ -2288,9 +2269,7 @@
       ratings: {},
       quizTypeFilter: 'all',         // 'all' | 'blank' | 'mcq'
       wrongOnly: false,
-      quizResults: {},
-      wrongArchive: {},
-      retryingQuizIds: new Set()     // 현재 '다시 풀기' 입력/선택 중인 문항 ID 집합
+      quizResults: {}
     };
 
     // 초기 데이터 로드
@@ -2308,25 +2287,6 @@
 
         const savedQuiz = localStorage.getItem(STORAGE_KEYS.QUIZ_STATE);
         if (savedQuiz) state.quizResults = JSON.parse(savedQuiz);
-
-        const savedArchive = localStorage.getItem(STORAGE_KEYS.WRONG_ARCHIVE);
-        if (savedArchive) {
-          state.wrongArchive = JSON.parse(savedArchive);
-        }
-
-        // 기존 풀이 기록에 오답이 있으나 보관함에 없는 경우 자동 마이그레이션
-        let migrated = false;
-        Object.entries(state.quizResults).forEach(([qId, res]) => {
-          if (res && res.isCorrect === false && !state.wrongArchive[qId]) {
-            state.wrongArchive[qId] = {
-              wrongCount: 1,
-              lastWrongAt: new Date().toLocaleDateString('ko-KR'),
-              resolved: false
-            };
-            migrated = true;
-          }
-        });
-        if (migrated) saveWrongArchive();
       } catch (e) {
         console.warn('저장된 학습 데이터를 불러오는 중 오류 발생:', e);
       }
@@ -2344,12 +2304,6 @@
       } catch (e) {}
     }
 
-    function saveWrongArchive() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.WRONG_ARCHIVE, JSON.stringify(state.wrongArchive));
-      } catch (e) {}
-    }
-
     function showToast(msg) {
       const toast = document.getElementById('toastMessage');
       toast.textContent = msg;
@@ -2359,7 +2313,7 @@
       window._toastTimer = setTimeout(() => {
         toast.classList.remove('opacity-100');
         toast.classList.add('opacity-0');
-      }, 2200);
+      }, 2000);
     }
 
     // =========================================================
@@ -2392,14 +2346,14 @@
       document.getElementById('summaryTotalBadge').textContent = totalCards;
       document.getElementById('quizTotalBadge').textContent = QUIZ_ITEMS.length;
 
-      // 퀴즈 점수 & 오답 보관함 수 업데이트
+      // 퀴즈 점수 & 오답 수 업데이트
       const resultsArr = Object.values(state.quizResults);
       const solvedCount = resultsArr.length;
       const correctCount = resultsArr.filter(r => r.isCorrect).length;
-      const archiveCount = Object.keys(state.wrongArchive).length;
+      const wrongCount = resultsArr.filter(r => !r.isCorrect).length;
 
       document.getElementById('quizScoreText').textContent = `${correctCount} / ${solvedCount} 정답`;
-      document.getElementById('wrongCountBadge').textContent = archiveCount;
+      document.getElementById('wrongCountBadge').textContent = wrongCount;
     }
 
     // =========================================================
@@ -2613,7 +2567,7 @@
     }
 
     // =========================================================
-    // 모드 2: 연습문제 실전 퀴즈 렌더링 & 채점 (오답 보관함 + 재도전)
+    // 모드 2: 연습문제 실전 퀴즈 렌더링 & 채점
     // =========================================================
     function normalizeText(str) {
       return String(str || '')
@@ -2629,37 +2583,13 @@
       return candidates.some(ans => normalizeText(ans) === normUser);
     }
 
-    // 채점 결과를 저장하고 오답 보관함을 갱신하는 공통 함수
-    function recordQuizAttempt(qId, userAnswer, isCorrect) {
-      state.quizResults[qId] = { userAnswer, isCorrect };
-      state.retryingQuizIds.delete(qId);
-
-      if (!isCorrect) {
-        const prev = state.wrongArchive[qId] || { wrongCount: 0, resolved: false };
-        state.wrongArchive[qId] = {
-          wrongCount: prev.wrongCount + 1,
-          lastWrongAt: new Date().toLocaleDateString('ko-KR'),
-          resolved: false
-        };
-      } else if (state.wrongArchive[qId]) {
-        // 보관함에 이미 있던 오답을 다시 맞힌 경우: 목록에서 지우지 않고 '재도전 정답' 상태로 유지
-        state.wrongArchive[qId].resolved = true;
-      }
-
-      saveQuizResults();
-      saveWrongArchive();
-      updateDashboard();
-      renderQuizCards();
-    }
-
     function getFilteredQuizzes() {
       return QUIZ_ITEMS.filter(q => {
         if (state.selectedChapter !== 'all' && q.chapter !== state.selectedChapter) return false;
         if (state.quizTypeFilter !== 'all' && q.type !== state.quizTypeFilter) return false;
         if (state.wrongOnly) {
-          const inArchive = Boolean(state.wrongArchive[q.id]);
-          const currentlyWrong = state.quizResults[q.id] && !state.quizResults[q.id].isCorrect;
-          if (!inArchive && !currentlyWrong) return false;
+          const res = state.quizResults[q.id];
+          if (!res || res.isCorrect) return false;
         }
         return true;
       });
@@ -2667,20 +2597,13 @@
 
     function renderQuizCards() {
       const listEl = document.getElementById('quizCardsList');
-      const bannerEl = document.getElementById('wrongArchiveBanner');
-      if (state.wrongOnly) {
-        bannerEl.classList.remove('hidden');
-      } else {
-        bannerEl.classList.add('hidden');
-      }
-
       const filtered = getFilteredQuizzes();
 
       if (filtered.length === 0) {
         listEl.innerHTML = `
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
             <p class="text-sm font-medium text-slate-600 dark:text-slate-300">표시할 연습문제가 없습니다.</p>
-            <p class="text-xs text-slate-400 mt-1">다른 챕터를 선택하거나 오답 보관함 필터를 해제해 보세요.</p>
+            <p class="text-xs text-slate-400 mt-1">다른 챕터를 선택하거나 오답 노트 필터를 해제해 보세요.</p>
           </div>
         `;
         return;
@@ -2691,32 +2614,27 @@
 
       listEl.innerHTML = filtered.map((q, idx) => {
         const result = state.quizResults[q.id];
-        const archiveInfo = state.wrongArchive[q.id];
-        const isRetrying = state.retryingQuizIds.has(q.id);
-        // '다시 풀기' 버튼을 누른 상태라면 미채점 입력/선택 모드로 표시
-        const showAsSolved = Boolean(result) && !isRetrying;
-        const isCorrect = showAsSolved && result.isCorrect;
+        const isSolved = Boolean(result);
+        const isCorrect = isSolved && result.isCorrect;
 
         let bodyHtml = '';
 
         if (q.type === 'blank') {
-          const inputVal = showAsSolved ? result.userAnswer : '';
+          const savedVal = isSolved ? result.userAnswer : '';
           bodyHtml = `
             <div class="mt-3 flex flex-col sm:flex-row gap-2">
-              <input type="text" id="input_${q.id}" value="${String(inputVal).replace(/"/g, '&quot;')}"
-                placeholder="${isRetrying ? '다시 풀어볼 정답을 입력하세요' : '빈칸에 들어갈 핵심 용어를 입력하세요'}"
+              <input type="text" id="input_${q.id}" value="${savedVal.replace(/"/g, '&quot;')}"
+                placeholder="빈칸에 들어갈 핵심 용어를 입력하세요"
                 class="blank-input flex-1 px-3.5 py-2.5 text-sm rounded-xl border ${
-                  showAsSolved
+                  isSolved
                     ? (isCorrect
                         ? 'border-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/30 dark:border-emerald-700'
                         : 'border-rose-400 bg-rose-50/50 dark:bg-rose-950/30 dark:border-rose-700')
-                    : (isRetrying
-                        ? 'border-indigo-400 bg-indigo-50/30 dark:bg-indigo-950/20 dark:border-indigo-700'
-                        : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800')
+                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800'
                 } focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <button type="button" data-submit-blank="${q.id}"
                 class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0">
-                ${showAsSolved ? '다시 채점' : '정답 확인'}
+                ${isSolved ? '다시 채점' : '정답 확인'}
               </button>
             </div>
           `;
@@ -2726,7 +2644,7 @@
             <div class="mt-3 space-y-2">
               ${q.options.map((opt, optIdx) => {
                 let optClass = 'border-slate-200 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-800/50 hover:border-indigo-300 dark:hover:border-indigo-700 text-slate-700 dark:text-slate-200';
-                if (showAsSolved) {
+                if (isSolved) {
                   if (optIdx === q.answerIndex) {
                     optClass = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-semibold';
                   } else if (optIdx === result.userAnswer && !isCorrect) {
@@ -2745,74 +2663,35 @@
           `;
         }
 
-        const feedbackHtml = showAsSolved ? `
+        const feedbackHtml = isSolved ? `
           <div class="mt-3.5 p-3.5 rounded-xl border text-xs leading-relaxed ${
             isCorrect
               ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200'
               : 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-200'
           }">
-            <div class="font-bold mb-1 flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold mb-1 flex items-center justify-between">
               <span>${isCorrect ? '✅ 정답입니다!' : `❌ 오답입니다. 정답: ${q.type === 'blank' ? q.answer : `${circleNums[q.answerIndex]} ${q.options[q.answerIndex]}`}`}</span>
-              <button type="button" data-retry-quiz="${q.id}"
-                class="px-2.5 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 border border-current/20 text-[11px] font-semibold hover:opacity-80 transition">
-                🔄 이 문제 다시 풀기
-              </button>
             </div>
             <p class="opacity-90">${q.explanation}</p>
           </div>
         ` : '';
 
-        // 상단 우측 상태 배지 & 다시 풀기 버튼
-        let statusControlsHtml = '';
-        if (isRetrying) {
-          statusControlsHtml = `
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                재도전 풀이 중
-              </span>
-              ${result ? `
-                <button type="button" data-cancel-retry="${q.id}"
-                  class="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline">
-                  이전 결과 보기
-                </button>
-              ` : ''}
-            </div>
-          `;
-        } else if (showAsSolved) {
-          statusControlsHtml = `
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold ${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-                ${isCorrect ? (archiveInfo ? '재도전 정답' : '정답 완료') : '오답 체크됨'}
-              </span>
-              <button type="button" data-retry-quiz="${q.id}"
-                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
-                다시 풀기
-              </button>
-            </div>
-          `;
-        }
-
         return `
-          <article class="bg-white dark:bg-slate-900 border ${archiveInfo && !archiveInfo.resolved ? 'border-rose-200/90 dark:border-rose-900/60' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-4 sm:p-5 shadow-xs">
+          <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-2">
                 <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 px-2 py-0.5 rounded-md">
                   ${chapterMap[q.chapter]}
                 </span>
                 <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                   ${q.type === 'blank' ? '빈칸 채우기' : '객관식 5지선다'}
                 </span>
-                ${archiveInfo ? `
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${
-                    archiveInfo.resolved
-                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-                  }">
-                    오답 보관함 · 누적 ${archiveInfo.wrongCount}회 오답${archiveInfo.resolved ? ' (재도전 성공)' : ''}
-                  </span>
-                ` : ''}
               </div>
-              ${statusControlsHtml}
+              ${isSolved ? `
+                <span class="text-[11px] font-bold ${isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                  ${isCorrect ? '정답 완료' : '오답 체크됨'}
+                </span>
+              ` : ''}
             </div>
 
             <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 whitespace-pre-line leading-relaxed">
@@ -2833,7 +2712,13 @@
           const item = QUIZ_ITEMS.find(x => x.id === qId);
           if (!item) return;
 
-          recordQuizAttempt(qId, optIdx, optIdx === item.answerIndex);
+          state.quizResults[qId] = {
+            userAnswer: optIdx,
+            isCorrect: optIdx === item.answerIndex
+          };
+          saveQuizResults();
+          updateDashboard();
+          renderQuizCards();
         });
       });
 
@@ -2852,7 +2737,13 @@
             return;
           }
 
-          recordQuizAttempt(qId, val, checkBlankAnswer(item, val));
+          state.quizResults[qId] = {
+            userAnswer: val,
+            isCorrect: checkBlankAnswer(item, val)
+          };
+          saveQuizResults();
+          updateDashboard();
+          renderQuizCards();
         };
 
         btn.addEventListener('click', submitHandler);
@@ -2862,26 +2753,6 @@
             if (e.key === 'Enter') submitHandler();
           });
         }
-      });
-
-      // 개별 문제 '다시 풀기' 이벤트
-      listEl.querySelectorAll('[data-retry-quiz]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const qId = btn.dataset.retryQuiz;
-          state.retryingQuizIds.add(qId);
-          renderQuizCards();
-          const inputEl = document.getElementById(`input_${qId}`);
-          if (inputEl) inputEl.focus();
-        });
-      });
-
-      // '이전 결과 보기' 이벤트
-      listEl.querySelectorAll('[data-cancel-retry]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const qId = btn.dataset.cancelRetry;
-          state.retryingQuizIds.delete(qId);
-          renderQuizCards();
-        });
       });
     }
 
@@ -2962,7 +2833,7 @@
         });
       });
 
-      // 오답 보관함 모아보기 토글
+      // 오답 노트만 풀기 토글
       const wrongOnlyBtn = document.getElementById('wrongOnlyBtn');
       wrongOnlyBtn.addEventListener('click', () => {
         state.wrongOnly = !state.wrongOnly;
@@ -2974,53 +2845,6 @@
           wrongOnlyBtn.classList.add('text-rose-600', 'dark:text-rose-400');
         }
         renderQuizCards();
-      });
-
-      // 오답 보관함 일괄 재도전 (오답 보관함 목록은 유지한 채 모두 다시 풀 수 있게 열기)
-      document.getElementById('retryAllWrongBtn').addEventListener('click', () => {
-        const archiveIds = Object.keys(state.wrongArchive);
-        if (archiveIds.length === 0) {
-          showToast('오답 보관함에 저장된 문제가 없습니다.');
-          return;
-        }
-        archiveIds.forEach(qId => state.retryingQuizIds.add(qId));
-
-        // 자동으로 오답 보관함 필터를 켜서 바로 풀 수 있게 안내
-        if (!state.wrongOnly) {
-          state.wrongOnly = true;
-          wrongOnlyBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
-          wrongOnlyBtn.classList.remove('text-rose-600', 'dark:text-rose-400');
-        }
-
-        renderQuizCards();
-        showToast(`오답 보관함 ${archiveIds.length}문제를 다시 풀 수 있도록 열었습니다.`);
-      });
-
-      // 재도전 정답 완료 항목만 보관함에서 정리
-      document.getElementById('clearResolvedArchiveBtn').addEventListener('click', () => {
-        const resolvedIds = Object.entries(state.wrongArchive)
-          .filter(([, info]) => info && info.resolved)
-          .map(([qId]) => qId);
-
-        if (resolvedIds.length === 0) {
-          showToast('재도전하여 맞힌 완료 항목이 아직 없습니다.');
-          return;
-        }
-
-        openResetModal(
-          '재도전 정답 완료 항목 정리',
-          `오답 보관함 중 다시 풀어서 맞힌 ${resolvedIds.length}개 문제를 보관함에서 비울까요? 아직 못 맞힌 오답은 유지됩니다.`,
-          () => {
-            resolvedIds.forEach(qId => {
-              delete state.wrongArchive[qId];
-              state.retryingQuizIds.delete(qId);
-            });
-            saveWrongArchive();
-            updateDashboard();
-            renderQuizCards();
-            showToast(`재도전 완료 ${resolvedIds.length}개 항목을 보관함에서 정리했습니다.`);
-          }
-        );
       });
 
       // 초기화 모달 제어
@@ -3044,17 +2868,14 @@
       document.getElementById('resetProgressBtn').addEventListener('click', () => {
         openResetModal(
           '전체 학습 기록 초기화',
-          '저장된 난이도 평가(어려움/보통/쉬움), 퀴즈 풀이 기록, 오답 보관함을 모두 초기화할까요?',
+          '저장된 난이도 평가(어려움/보통/쉬움)와 연습문제 풀이 기록을 모두 초기화할까요?',
           () => {
             state.ratings = {};
             state.quizResults = {};
-            state.wrongArchive = {};
-            state.retryingQuizIds.clear();
             state.openCards.clear();
             state.openHints.clear();
             saveRatings();
             saveQuizResults();
-            saveWrongArchive();
             updateDashboard();
             renderSummaryCards();
             renderQuizCards();
@@ -3065,17 +2886,14 @@
 
       document.getElementById('resetQuizBtn').addEventListener('click', () => {
         openResetModal(
-          '퀴즈 및 오답 보관함 초기화',
-          '연습문제 채점 기록과 오답 보관함 내역을 모두 지우고 처음부터 다시 풀까요?',
+          '퀴즈 풀이 기록 초기화',
+          '연습문제 채점 및 오답 노트 기록을 모두 지우고 처음부터 다시 풀까요?',
           () => {
             state.quizResults = {};
-            state.wrongArchive = {};
-            state.retryingQuizIds.clear();
             saveQuizResults();
-            saveWrongArchive();
             updateDashboard();
             renderQuizCards();
-            showToast('퀴즈 및 오답 보관함 기록이 초기화되었습니다.');
+            showToast('퀴즈 풀이 기록이 초기화되었습니다.');
           }
         );
       });
